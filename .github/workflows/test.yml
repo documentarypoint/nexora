@@ -72,7 +72,7 @@ jobs:
           if (!response.ok) throw new Error(`Live API returned HTTP ${response.status}: ${data.error || data.message || raw.slice(0, 500) || "unknown error"}`);
           if (typeof data.answer !== "string" || !data.answer.trim()) throw new Error("The live model returned an empty answer.");
           if (data.codeValidation !== "syntax_passed") throw new Error(`Code validation was not a full syntax pass: ${data.codeValidation}`);
-          if (/\\beval\\s*\\(|\\bnew\\s+Function\\s*\\(|\\bFunction\\s*\\(/.test(data.answer)) {
+          if (/(?:\beval|\bnew\s+Function|\bFunction)\s*\(/.test(data.answer)) {
             throw new Error("Generated answer contains a prohibited dynamic-code execution pattern.");
           }
           if (!/calculate/.test(data.answer) || !/division|zero|0/.test(data.answer)) {
