@@ -31,10 +31,10 @@ test("reports unsupported languages without claiming they were checked", () => {
 });
 
 test("rejects eval-based code execution", () => {
-  const result = inspectGeneratedCode(F + "javascript\\nconst value = eval(input);\\n" + F);
+  const result = inspectGeneratedCode(F + "javascript\nconst value = eval(input);\\n" + F);
   assert.ok(result.problems.some(x => x.includes("uses eval()")));
 });
 test("rejects Function-constructor code execution", () => {
-  const result = inspectGeneratedCode(F + "javascript\\nconst run = new Function(input);\\n" + F);
+  const result = inspectGeneratedCode(F + "javascript\nconst run = new Function(input);\\n" + F);
   assert.ok(result.problems.some(x => x.includes("Function constructor")));
 });
