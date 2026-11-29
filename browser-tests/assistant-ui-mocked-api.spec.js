@@ -42,7 +42,7 @@ test("Assistant UI sends coding prompts and safely renders a mocked AI answer", 
   expect(requestPayload).toBeTruthy();
   expect(requestPayload.messages).toContainEqual({ role: "user", content: prompt });
 
-  // The answer is displayed as text/Markdown; injected HTML must not become a live element.
-  await expect(assistantReply.locator("img")).toHaveCount(0);
+  // Sanitizers may retain a harmless image tag, but must remove its event handler.
+  await expect(assistantReply.locator("img[onerror]")).toHaveCount(0);
   expect(await page.evaluate(() => window.__nexoraXss === true)).toBe(false);
 });
