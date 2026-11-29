@@ -1,6 +1,13 @@
 name: Nexora tests
 
 on:
+  workflow_dispatch:
+    inputs:
+      run_live_ai:
+        description: "Run one live Workers AI smoke request (uses free AI quota)"
+        required: false
+        type: boolean
+        default: false
   pull_request:
     branches: [PDFmaster-UPGRADE]
   push:
@@ -43,7 +50,7 @@ jobs:
         run: npm run test:browser
 
   live-ai-smoke:
-    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-ai-smoke]')
+    if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[live-ai-smoke]')) || (github.event_name == 'workflow_dispatch' && inputs.run_live_ai)
     runs-on: ubuntu-latest
     steps:
       - name: Send exactly one controlled calculator-code request
