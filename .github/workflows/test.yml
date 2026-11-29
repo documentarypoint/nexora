@@ -41,3 +41,42 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run website browser smoke tests
         run: npm run test:browser
+
+  live-ai-smoke:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[live-ai-smoke]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send exactly one controlled calculator-code request
+        run: |
+          node --input-type=module <<'NODE'
+          const response = await fetch("https://nexora.sherebihar35.workers.dev/api/chat", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Origin": "https://documentarypoint.github.io"
+            },
+            body: JSON.stringify({
+              messages: [{
+                role: "user",
+                content: "Write one concise, complete JavaScript function named calculate(a, operator, b). Support +, -, *, and /. Throw a clear Error for division by zero and unsupported operators. Return only JavaScript code."
+              }]
+            })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(`Live API returned HTTP ${response.status}: ${data.error || "unknown error"}`);
+          if (typeof data.answer !== "string" || !data.answer.trim()) throw new Error("The live model returned an empty answer.");
+          if (data.codeValidation !== "syntax_passed") throw new Error(`Code validation was not a full syntax pass: ${data.codeValidation}`);
+          if (/\\beval\\s*\\(|\\bnew\\s+Function\\s*\\(|\\bFunction\\s*\\(/.test(data.answer)) {
+            throw new Error("Generated answer contains a prohibited dynamic-code execution pattern.");
+          }
+          if (!/calculate/.test(data.answer) || !/division|zero|0/.test(data.answer)) {
+            throw new Error("Generated answer does not appear to cover the requested calculator behavior.");
+          }
+          console.log("LIVE AI SMOKE TEST PASSED");
+          console.log("HTTP:", response.status);
+          console.log("Model:", data.model);
+          console.log("Code validation:", data.codeValidation);
+          console.log("Model duration (ms):", data.modelDurationMs);
+          console.log("Answer length:", data.answer.length);
+          console.log("No generated code was executed.");
+          NODE
