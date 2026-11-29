@@ -4,16 +4,42 @@ import { parse as parseJavaScript } from "acorn";
 
 function uniquePush(list, value) { if (!list.includes(value)) list.push(value); }
 
+function inspectUnsafeCalls(node, problems, label) {
+  if (!node || typeof node !== "object") return;
+  if (node.type === "CallExpression" || node.type === "NewExpression") {
+    const callee = node.callee;
+    const directName = callee?.type === "Identifier" ? callee.name : "";
+    const memberName = callee?.type === "MemberExpression"
+      ? (callee.computed && callee.property?.type === "Literal"
+          ? String(callee.property.value)
+          : (!callee.computed && callee.property?.type === "Identifier" ? callee.property.name : ""))
+      : "";
+    if (node.type === "CallExpression" && (directName === "eval" || memberName === "eval")) {
+      uniquePush(problems, label + " uses eval(), which is not allowed in generated code.");
+    }
+    if (directName === "Function") {
+      uniquePush(problems, label + " uses the Function constructor, which is not allowed in generated code.");
+    }
+  }
+  for (const value of Object.values(node)) {
+    if (Array.isArray(value)) {
+      for (const child of value) if (child && typeof child === "object") inspectUnsafeCalls(child, problems, label);
+    } else if (value && typeof value === "object" && typeof value.type === "string") {
+      inspectUnsafeCalls(value, problems, label);
+    }
+  }
+}
+
 function checkJs(source, problems, label = "JavaScript") {
   const code = String(source || "").trim();
   if (!code) return;
-  if (/\beval\s*\(/.test(code)) uniquePush(problems, label + " uses eval(), which is not allowed in generated code.");
-  if (/\bnew\s+Function\s*\(/.test(code) || /\bFunction\s*\(/.test(code)) uniquePush(problems, label + " uses the Function constructor, which is not allowed in generated code.");
-  try { parseJavaScript(code, { ecmaVersion: "latest", sourceType: "script", allowHashBang: true }); }
+  let ast;
+  try { ast = parseJavaScript(code, { ecmaVersion: "latest", sourceType: "script", allowHashBang: true }); }
   catch (firstError) {
-    try { parseJavaScript(code, { ecmaVersion: "latest", sourceType: "module", allowHashBang: true }); }
-    catch { uniquePush(problems, label + " syntax error: " + firstError.message); }
+    try { ast = parseJavaScript(code, { ecmaVersion: "latest", sourceType: "module", allowHashBang: true }); }
+    catch { uniquePush(problems, label + " syntax error: " + firstError.message); return; }
   }
+  inspectUnsafeCalls(ast, problems, label);
 }
 
 function checkCss(source, problems, label = "CSS") {
