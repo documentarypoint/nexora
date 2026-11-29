@@ -29,7 +29,13 @@ function searchTools() {
 
     cards.forEach(function(card) {
         const cardText = card.textContent.toLowerCase();
-        card.style.display = cardText.includes(searchText) ? "" : "none";
+        const matches = cardText.includes(searchText);
+        card.hidden = !matches;
+        if (matches) {
+            card.style.removeProperty("display");
+        } else {
+            card.style.setProperty("display", "none", "important");
+        }
     });
 }
 

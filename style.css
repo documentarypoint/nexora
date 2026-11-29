@@ -558,6 +558,10 @@ a {
     align-items: stretch;
 }
 
+.tool-card[hidden] {
+    display: none !important;
+}
+
 .tool-card {
     min-width: 0;
     padding: 23px;
