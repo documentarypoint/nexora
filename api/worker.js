@@ -245,7 +245,7 @@ export default {
                 const remainingProblems = repairedValidation.problems;
                 if (!remainingProblems.length) {
                   answer = repairedAnswer.trim();
-                  console.info("NEXORA coding answer passed structural validation after one repair pass.");
+                  console.info("NEXORA coding answer passed parser-based syntax checks after one repair pass.");
                 } else {
                   validationWarning = "I tried one automatic code correction, but a structural check still found possible issues (" + remainingProblems.join(" ") + "). Please review the code before running it.";
                   console.warn("NEXORA coding answer still has structural warnings after repair:", remainingProblems);
@@ -261,6 +261,10 @@ export default {
                 message: repairError && repairError.message ? repairError.message : String(repairError)
               });
             }
+          }
+          const finalValidation = inspectGeneratedCode(answer);
+          if (!validationWarning && finalValidation.unsupportedLanguages.length) {
+            validationWarning = "Automatic syntax checking is not available for: " + finalValidation.unsupportedLanguages.join(", ") + ". Please review this code before running it.";
           }
         }
 
