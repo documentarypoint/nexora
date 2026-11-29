@@ -62,8 +62,14 @@ jobs:
               }]
             })
           });
-          const data = await response.json();
-          if (!response.ok) throw new Error(`Live API returned HTTP ${response.status}: ${data.error || "unknown error"}`);
+          const raw = await response.text();
+          let data;
+          try {
+            data = JSON.parse(raw);
+          } catch {
+            throw new Error(`Live API returned non-JSON response (HTTP ${response.status}): ${raw.slice(0, 500) || "<empty body>"}`);
+          }
+          if (!response.ok) throw new Error(`Live API returned HTTP ${response.status}: ${data.error || data.message || raw.slice(0, 500) || "unknown error"}`);
           if (typeof data.answer !== "string" || !data.answer.trim()) throw new Error("The live model returned an empty answer.");
           if (data.codeValidation !== "syntax_passed") throw new Error(`Code validation was not a full syntax pass: ${data.codeValidation}`);
           if (/\\beval\\s*\\(|\\bnew\\s+Function\\s*\\(|\\bFunction\\s*\\(/.test(data.answer)) {
