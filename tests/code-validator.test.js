@@ -40,10 +40,10 @@ test("rejects Function-constructor code execution", () => {
 });
 
 test("does not flag eval or Function words inside comments and strings", () => {
-  const result = inspectGeneratedCode(F + "javascript\\n// eval(input) and new Function(input) are examples\\nconst note = \"eval() and Function() are blocked APIs\";\\n" + F);
+  const result = inspectGeneratedCode(F + "javascript\n// eval(input) and new Function(input) are examples\nconst note = \"eval() and Function() are blocked APIs\";\n" + F);
   assert.deepEqual(result.problems, []);
 });
 test("detects eval accessed through a global object", () => {
-  const result = inspectGeneratedCode(F + "javascript\\nwindow.eval(input);\\n" + F);
+  const result = inspectGeneratedCode(F + "javascript\nwindow.eval(input);\n" + F);
   assert.ok(result.problems.some(x => x.includes("uses eval()")));
 });
