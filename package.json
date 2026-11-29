@@ -1,0 +1,7 @@
+{
+  "name": "nexora-worker",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" },
+  "dependencies": { "acorn": "^8.15.0", "parse5": "^7.3.0", "postcss": "^8.5.6" }
+}
