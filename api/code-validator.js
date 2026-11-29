@@ -7,8 +7,8 @@ function uniquePush(list, value) { if (!list.includes(value)) list.push(value); 
 function checkJs(source, problems, label = "JavaScript") {
   const code = String(source || "").trim();
   if (!code) return;
-  if (/\\beval\\s*\\(/.test(code)) uniquePush(problems, label + " uses eval(), which is not allowed in generated code.");
-  if (/\\bnew\\s+Function\\s*\\(/.test(code) || /\\bFunction\\s*\\(/.test(code)) uniquePush(problems, label + " uses the Function constructor, which is not allowed in generated code.");
+  if (/\beval\s*\(/.test(code)) uniquePush(problems, label + " uses eval(), which is not allowed in generated code.");
+  if (/\bnew\s+Function\s*\(/.test(code) || /\bFunction\s*\(/.test(code)) uniquePush(problems, label + " uses the Function constructor, which is not allowed in generated code.");
   try { parseJavaScript(code, { ecmaVersion: "latest", sourceType: "script", allowHashBang: true }); }
   catch (firstError) {
     try { parseJavaScript(code, { ecmaVersion: "latest", sourceType: "module", allowHashBang: true }); }
