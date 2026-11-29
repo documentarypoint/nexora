@@ -12,6 +12,7 @@
     "postcss": "^8.5.6"
   },
   "devDependencies": {
-    "@playwright/test": "^1.56.1"
+    "@playwright/test": "^1.56.1",
+    "http-server": "^14.1.1"
   }
 }
