@@ -1,3 +1,4 @@
+import { inspectGeneratedCode } from "./code-validator.js";
 /*
  * nexora Assistant + Image API
  * Deploy as a Cloudflare Worker.
@@ -61,50 +62,7 @@ async function verifyTurnstile(token, request, env) {
   }
 }
 
-// Lightweight structural checks for generated code. This is not a compiler or runtime test.
-function inspectGeneratedCode(answer) {
-  const blocks = Array.from(String(answer || "").matchAll(/```([a-z0-9+#.-]*)[ \t]*\r?\n([\s\S]*?)```/gi));
-  const problems = [];
-  if (!blocks.length) {
-    problems.push("The coding answer does not contain a fenced code block.");
-    return problems;
-  }
-
-  for (const match of blocks) {
-    const language = String(match[1] || "").toLowerCase();
-    const code = match[2] || "";
-    if (/^(html|htm|xml)$/i.test(language) || /<!doctype\s+html|<html\b/i.test(code)) {
-      if (/^\s*button\s+[^<\n]*onclick\s*=/im.test(code)) {
-        problems.push("An HTML button appears to be missing its opening < character.");
-      }
-      if (/^\s*HTML\s*$/m.test(code)) {
-        problems.push("The stray standalone word HTML appears inside a code block.");
-      }
-      const htmlOnly = code
-        .replace(/<!--[\s\S]*?-->/g, "")
-        .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "");
-      const voidTags = new Set(["area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"]);
-      const stack = [];
-      for (const tagMatch of htmlOnly.matchAll(/<\/?([a-z][a-z0-9-]*)\b[^>]*>/gi)) {
-        const full = tagMatch[0];
-        const tag = tagMatch[1].toLowerCase();
-        if (voidTags.has(tag) || /\/\s*>$/.test(full)) continue;
-        if (/^<\//.test(full)) {
-          if (stack[stack.length - 1] === tag) stack.pop();
-          else problems.push("HTML closing tag </" + tag + "> does not match the expected opening tag.");
-        } else {
-          stack.push(tag);
-        }
-      }
-      if (stack.length) problems.push("HTML has unclosed tag(s): " + stack.slice(-5).map(tag => "<" + tag + ">").join(", ") + ".");
-    }
-    if (/^(javascript|js|typescript|ts)$/i.test(language) && /^\s*HTML\s*$/m.test(code)) {
-      problems.push("The stray standalone word HTML appears inside JavaScript code.");
-    }
-  }
-  return Array.from(new Set(problems)).slice(0, 8);
-}
-
+// Parser-based validation is implemented in api/code-validator.js.
 function json(data, status, origin) {
   return new Response(JSON.stringify(data), {
     status,
@@ -255,7 +213,8 @@ export default {
         // Only run the repair pass for coding requests that fail lightweight checks.
         let validationWarning = "";
         if (isCodingQuestion) {
-          const initialProblems = inspectGeneratedCode(answer);
+          const initialValidation = inspectGeneratedCode(answer);
+          const initialProblems = initialValidation.problems;
           if (initialProblems.length) {
             console.warn("NEXORA coding answer failed structural validation; attempting one repair pass:", initialProblems);
             try {
@@ -267,7 +226,7 @@ export default {
                 messages: [
                   {
                     role: "system",
-                    content: "You are nexora assistant's code repair pass. Return a corrected, complete answer to the user's original coding request. Fix every listed structural issue. Preserve the requested features and language. Do not merely describe the fixes. Do not add a changelog or claim you executed the code. Keep all code inside correctly labelled fenced code blocks, with no stray text inside code fences. Re-check tag nesting, braces, quotes, function names, and event handlers before responding."
+                    content: "You are nexora assistant code repair pass. Return one complete corrected answer to the original request. Fix every listed parser error and preserve requested behavior. For a requested single-file HTML solution, return exactly one complete html code fence with embedded CSS and JavaScript. Never put explanations, instructions, or prose inside code. Do not add external CDN links unless explicitly requested. Do not claim execution or runtime testing. Check tags, CSS declarations, JavaScript syntax, function names, and event handlers."
                   },
                   {
                     role: "user",
@@ -282,7 +241,8 @@ export default {
                 ? repairResult.response
                 : (typeof repairResult?.choices?.[0]?.message?.content === "string" ? repairResult.choices[0].message.content : "");
               if (repairedAnswer.trim()) {
-                const remainingProblems = inspectGeneratedCode(repairedAnswer);
+                const repairedValidation = inspectGeneratedCode(repairedAnswer);
+                const remainingProblems = repairedValidation.problems;
                 if (!remainingProblems.length) {
                   answer = repairedAnswer.trim();
                   console.info("NEXORA coding answer passed structural validation after one repair pass.");
@@ -308,7 +268,7 @@ export default {
           answer: answer.trim() + (validationWarning ? "\n\n⚠️ " + validationWarning : ""),
           model: POOKIE_MODEL,
           modelDurationMs: Date.now() - pookieStartedAt,
-          codeValidation: isCodingQuestion ? (validationWarning ? "warning" : "passed") : "not_applicable"
+          codeValidation: !isCodingQuestion ? "not_applicable" : validationWarning ? "warning" : (() => { const result = inspectGeneratedCode(answer); return result.checkedLanguages.length && !result.unsupportedLanguages.length ? "syntax_passed" : result.checkedLanguages.length ? "partial" : "not_checked"; })()
         }, 200, allowedOrigin);
       } catch (error) {
         // Temporary diagnostics: keep detailed provider errors in Cloudflare Worker logs, not in public API responses.
