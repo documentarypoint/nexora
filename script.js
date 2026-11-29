@@ -31,7 +31,11 @@ function searchTools() {
         const cardText = card.textContent.toLowerCase();
         const matches = cardText.includes(searchText);
         card.hidden = !matches;
-        card.style.display = matches ? "" : "none";
+        if (matches) {
+            card.style.removeProperty("display");
+        } else {
+            card.style.setProperty("display", "none", "important");
+        }
     });
 }
 
