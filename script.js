@@ -1116,6 +1116,9 @@ async function compressPDF() {
     let sourceStructure = null;
     let targetWarning = "";
     let targetStatus = "";
+    let requestedTargetBytes = null;
+    let keptOriginal = false;
+    let targetMet = false;
 
     async function buildVisualPDF(documentRef, settings) {
         const outputPDF = await PDFLib.PDFDocument.create();
@@ -1192,7 +1195,7 @@ async function compressPDF() {
             } else if (mode === "maximum") {
                 outputBlob = await buildVisualPDF(pdfDocument, { scale: 1.25, quality: 0.62 });
             } else if (mode === "target") {
-                const requestedTargetBytes = getTargetSizeBytes();
+                requestedTargetBytes = getTargetSizeBytes();
                 const candidates = [
                     { scale: 1.6, quality: 0.78 },
                     { scale: 1.5, quality: 0.74 },
@@ -1220,6 +1223,35 @@ async function compressPDF() {
         if (!outputBlob || !outputBlob.size) throw new Error("Compression failed!");
 
         const originalSize = file.size;
+        const generatedSize = outputBlob.size;
+        if (generatedSize >= originalSize) {
+            outputBlob = new Blob([originalBytes], { type: "application/pdf" });
+            keptOriginal = true;
+            targetStatus = "";
+
+            if (mode === "target") {
+                targetMet = originalSize <= requestedTargetBytes;
+                if (targetMet) {
+                    targetStatus = "Target already met: the original PDF is at or below " +
+                        formatPDFSize(requestedTargetBytes) + ".";
+                } else if (generatedSize > originalSize) {
+                    targetWarning = formatPDFSize(requestedTargetBytes) +
+                        " target could not be reached within the configured readability limit. " +
+                        "Original PDF has been retained because the generated output was larger.";
+                } else {
+                    targetWarning = formatPDFSize(requestedTargetBytes) +
+                        " target could not be reached within the configured readability limit. " +
+                        "Original PDF has been retained because the generated output was not smaller.";
+                }
+            } else if (generatedSize > originalSize) {
+                targetWarning = "Original PDF has been retained because the generated output was larger.";
+            } else {
+                targetWarning = "Original PDF has been retained because the generated output was not smaller.";
+            }
+        } else if (mode === "target") {
+            targetMet = generatedSize <= requestedTargetBytes;
+        }
+
         const compressedSize = outputBlob.size;
         const savedBytes = originalSize - compressedSize;
         const savedPercentage = (savedBytes / originalSize) * 100;
@@ -1233,19 +1265,23 @@ async function compressPDF() {
         downloadLink.textContent = "Download Compressed PDF ↓";
 
         const resultTitle = document.createElement("h4");
-        resultTitle.textContent = "Compression Complete!";
+        resultTitle.textContent = keptOriginal ? "Original PDF Kept" : "Compression Complete!";
         const originalText = document.createElement("p");
         originalText.textContent = "Original Size: " + formatPDFSize(originalSize);
         const compressedText = document.createElement("p");
         compressedText.textContent = "Compressed Size: " + formatPDFSize(compressedSize);
         const savedText = document.createElement("p");
-        savedText.textContent = savedBytes > 0
-            ? "Saved: " + formatPDFSize(savedBytes) + " (" + savedPercentage.toFixed(1) + "%)"
-            : "No size reduction. The new PDF is not smaller than the original.";
+        savedText.textContent = keptOriginal
+            ? "Saved 0% (Original Kept)"
+            : savedBytes > 0
+                ? "Saved: " + formatPDFSize(savedBytes) + " (" + savedPercentage.toFixed(1) + "%)"
+                : "No size reduction. The output is not smaller than the original.";
 
         compressPDFResult.innerHTML = "";
+        compressPDFResult.dataset.keptOriginal = String(keptOriginal);
+        compressPDFResult.dataset.targetMet = String(targetMet);
         compressPDFResult.append(resultTitle, originalText, compressedText, savedText);
-        if (mode !== "lossless") {
+        if (mode !== "lossless" && !keptOriginal) {
             const rasterNotice = document.createElement("p");
             rasterNotice.className = "compression-raster-notice";
             rasterNotice.setAttribute("role", "note");
