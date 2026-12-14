@@ -47,7 +47,7 @@ test.describe("Merge PDF", () => {
     await expect(page.locator(".pm-merge-file-card")).toHaveCount(2);
 
     const downloadPromise = page.waitForEvent("download");
-    await page.locator("#merge-pdf").getByRole("button", { name: /Merge PDF/ }).click();
+    await page.locator("#toolWorkspace").getByRole("button", { name: /Merge PDF/ }).click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe("nexora_Merged.pdf");
 
