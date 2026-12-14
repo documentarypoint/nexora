@@ -564,6 +564,7 @@ function displayPDFs() {
 function clearPDFs() {
     selectedPDFs.length = 0;
     mergePageRotations.clear();
+    mergePageOrders.clear();
     pdfInput.value = "";
     displayPDFs();
     renderMergePreviews();
@@ -622,17 +623,23 @@ async function mergePDFs() {
                 throw new Error("The file '" + file.name + "' does not contain any pages.");
             }
 
-            const copiedPages = await mergedPDF.copyPages(
-                pdf,
-                pdf.getPageIndices()
-            );
-
-            if (copiedPages.length !== sourcePages.length) {
-                throw new Error("Not all pages could be copied from '" + file.name + "'.");
+            const pageOrder = getMergePageOrder(file, sourcePages.length);
+            if (!pageOrder.length) {
+                throw new Error("The file '" + file.name + "' has no pages selected for merging.");
             }
 
-            const pageOrder = getMergePageOrder(file, sourcePages.length);
-            pageOrder.forEach(function(originalPageNumber) {
+            // Copy only pages the user kept, in the requested order.
+            // This avoids allocating duplicate objects for deleted pages.
+            const copiedPages = await mergedPDF.copyPages(
+                pdf,
+                pageOrder.map(function(pageNumber) { return pageNumber - 1; })
+            );
+
+            if (copiedPages.length !== pageOrder.length) {
+                throw new Error("Not all selected pages could be copied from '" + file.name + "'.");
+            }
+
+            pageOrder.forEach(function(originalPageNumber, copiedPageIndex) {
                 const index = originalPageNumber - 1;
                 const sourcePage = sourcePages[index];
                 const mediaBox = sourcePage.getMediaBox();
@@ -657,10 +664,10 @@ async function mergePDFs() {
 
                 const correction = getMergePageRotation(file, originalPageNumber);
                 if (correction) {
-                    const current = normalizeRotation(copiedPages[index].getRotation().angle);
-                    copiedPages[index].setRotation(PDFLib.degrees(normalizeRotation(current + correction)));
+                    const current = normalizeRotation(copiedPages[copiedPageIndex].getRotation().angle);
+                    copiedPages[copiedPageIndex].setRotation(PDFLib.degrees(normalizeRotation(current + correction)));
                 }
-                mergedPDF.addPage(copiedPages[index]);
+                mergedPDF.addPage(copiedPages[copiedPageIndex]);
             });
         }
 
