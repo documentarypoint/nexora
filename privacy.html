@@ -325,17 +325,25 @@
             <h2>01. File Processing</h2>
 
             <p>
-                Based on a review of the current website code,
-                the PDF and image tools appear to process selected
-                files within your browser.
+                The PDF conversion, merging, splitting, compression,
+                and image-compression tools are designed to process
+                selected files locally in your browser.
             </p>
 
             <p>
-                We did not find direct file-upload requests to a
-                papriva server in the current JavaScript code.
-                However, this is not a guarantee of complete privacy
-                or a substitute for a technical network audit.
+                AI features work differently: chat prompts are sent
+                to our Cloudflare Worker and Cloudflare Workers AI.
+                Image generation or editing may send your prompt and
+                selected source image to those services. The document
+                assistance endpoint accepts extracted text only; it
+                does not accept raw PDF files.
             </p>
+
+            <p>
+                We do not intentionally store your original PDF files
+                on our application server. Do not submit confidential
+                or sensitive information to AI features.
+            </p>        </p>
 
             <p>
                 Please avoid using the website with highly
@@ -357,8 +365,16 @@
             </p>
 
             <p>
-                Their privacy practices are governed by their
-                respective policies.
+                Cloudflare may process request metadata, including
+                your IP address, to deliver the AI service and apply
+                abuse-prevention and rate-limiting controls. These
+                services are governed by Cloudflare's applicable
+                privacy terms.
+            </p>
+
+            <p>
+                Other third-party library providers have their own
+                privacy practices and policies.
             </p>
 
         </section>
