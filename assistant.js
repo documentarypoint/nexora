@@ -1,4 +1,4 @@
-/* nexora Assistant — guided PDF help, calculator and Smart Web Research */
+/* papriva Assistant — guided PDF help, calculator and Smart Web Research */
 (function () {
   const launcher = document.getElementById("pmAssistantLauncher");
   const panel = document.getElementById("pmAssistantPanel");
@@ -91,7 +91,7 @@
   }
 
   // Set this only after deploying api/worker.js. Never place an API key here.
-  const RESEARCH_API_URL = window.NEXORA_API_URL || window.PDFMASTER_RESEARCH_API || "https://nexora.sherebihar35.workers.dev";
+  const RESEARCH_API_URL = window.PAPRIVA_BRAND?.workerBaseUrl || window.NEXORA_API_URL || window.PDFMASTER_RESEARCH_API || "https://nexora.sherebihar35.workers.dev";
   const IMAGE_API_URL = RESEARCH_API_URL;
   const TURNSTILE_SITE_KEY = "0x4AAAAAAGQ802svQx32R_BB";
   let imageTurnstileToken = "";
@@ -117,7 +117,7 @@
     try {
       chatHistory = chatHistory.filter(chat => chat && Array.isArray(chat.messages) && chat.messages.length).sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, MAX_SAVED_CHATS);
       localStorage.setItem(HISTORY_KEY, JSON.stringify(chatHistory));
-    } catch (error) { console.warn("nexora chat history could not be saved in this browser.", error); }
+    } catch (error) { console.warn("papriva chat history could not be saved in this browser.", error); }
   }
 
   // Keep generated image binaries in IndexedDB; localStorage is too small for image data.
@@ -221,7 +221,7 @@
         restoreButton.textContent = showingOriginal ? "↶ Original Restore" : "↻ Show Edited Image";
       });
       content.append(comparison, restoreButton);
-    }).catch(error => console.warn("nexora could not restore an image from chat history.", error));
+    }).catch(error => console.warn("papriva could not restore an image from chat history.", error));
   }
   function getCurrentChat() {
     let chat = chatHistory.find(item => item.id === currentChatId);
@@ -352,7 +352,7 @@
     if (who === "assistant") {
       const label = document.createElement("span");
       label.className = "pm-assistant-message-label";
-      label.textContent = "nexora assistant";
+      label.textContent = "papriva assistant";
       bubble.appendChild(label);
       const content = document.createElement("div");
       content.className = "pm-assistant-content";
@@ -508,7 +508,7 @@
 
   const sidebar = document.createElement("aside");
   sidebar.className = "pm-assistant-sidebar";
-  sidebar.innerHTML = '<div class="pm-assistant-brand"><span class="pm-assistant-brand-mark" aria-hidden="true">N</span><span>nexora</span></div><button class="pm-assistant-new" type="button"><span>＋</span><span>New chat</span></button><div class="pm-assistant-history-label">Your chats</div><div class="pm-assistant-history" aria-label="Chat history"><div class="pm-assistant-history-list"></div></div><div class="pm-assistant-sidebar-note">Your conversations are saved in this browser on this device.</div>';
+  sidebar.innerHTML = '<div class="pm-assistant-brand"><span class="pm-assistant-brand-mark" aria-hidden="true">N</span><span>papriva</span></div><button class="pm-assistant-new" type="button"><span>＋</span><span>New chat</span></button><div class="pm-assistant-history-label">Your chats</div><div class="pm-assistant-history" aria-label="Chat history"><div class="pm-assistant-history-list"></div></div><div class="pm-assistant-sidebar-note">Your conversations are saved in this browser on this device.</div>';
   panel.insertBefore(sidebar, panel.firstChild);
   const newChatButton = sidebar.querySelector(".pm-assistant-new");
   const historyList = sidebar.querySelector(".pm-assistant-history-list");
@@ -576,11 +576,11 @@
   function shareChat(chat) {
     if (!chat || !Array.isArray(chat.messages) || !chat.messages.length) return;
     const transcript = chat.messages.map(item =>
-      (item.role === "user" ? "You" : "nexora Assistant") + ":\n" + String(item.content || "")
+      (item.role === "user" ? "You" : "papriva Assistant") + ":\n" + String(item.content || "")
     ).join("\n\n");
-    const shareText = (chat.title || "nexora chat") + "\n\n" + transcript;
+    const shareText = (chat.title || "papriva chat") + "\n\n" + transcript;
     if (navigator.share) {
-      navigator.share({ title: chat.title || "nexora chat", text: shareText }).catch(error => {
+      navigator.share({ title: chat.title || "papriva chat", text: shareText }).catch(error => {
         if (error && error.name !== "AbortError") showShareCopyDialog(shareText);
       });
       return;
@@ -797,7 +797,7 @@
     chat.messages.forEach(item => {
       const legacyImagePlaceholder = item.role === "assistant" && /^(?:creating your image(?:…|\.\.\.)?|your image is creating\.?|your image is being created\.?|image is generating\.?|creating image\.\.\.)$/i.test(String(item.content || "").trim());
       const restoredContent = legacyImagePlaceholder
-        ? "This image was generated before nexora added image history saving, so the original image is unavailable."
+        ? "This image was generated before papriva added image history saving, so the original image is unavailable."
         : item.content;
       if (!legacyImagePlaceholder) addMessage(restoredContent, item.role, item.sources || [], { persist:false, imageId:item.imageId, originalImageId:item.originalImageId });
       else addMessage(restoredContent, item.role, [], { persist:false });
@@ -1011,7 +1011,7 @@
       [/^(what is )?(operating system|os)\??$/,"Operating System hardware aur applications manage karta hai. Examples: Windows, Linux, Android, macOS."]
     ];
     for(const [re,answer] of facts) if(re.test(q)) return answer;
-    if(/help|what can you do|commands|features|kya kar sakte/.test(q)) return "Main nexora assistant hoon — ek general-purpose AI assistant. Aap mujhse lagbhag kisi bhi vishay par sawaal poochh sakte hain: Science, Maths, Physics, Chemistry, Biology, Computer Science, Programming, History, Geography, Economics, GK, language, grammar, writing, reasoning, study help aur everyday questions. Main concepts samjha sakta hoon, examples de sakta hoon, calculations solve kar sakta hoon aur coding mein madad kar sakta hoon.\n\nnexora ki khaas suvidhayein: PDF merge, split, compress, convert aur protect; calculator, percentage, unit conversion aur text tools.\n\nLimitations: Offline mode mein main built-in knowledge aur tools tak seemit hoon. Detailed open-ended answers ke liye connected AI backend zaroori hai; latest/current information ke liye Web Research ON karein. Agar mujhe jawab pakka na ho, main andaza lagane ke bajay apni limitation bataunga.";
+    if(/help|what can you do|commands|features|kya kar sakte/.test(q)) return "Main papriva assistant hoon — ek general-purpose AI assistant. Aap mujhse lagbhag kisi bhi vishay par sawaal poochh sakte hain: Science, Maths, Physics, Chemistry, Biology, Computer Science, Programming, History, Geography, Economics, GK, language, grammar, writing, reasoning, study help aur everyday questions. Main concepts samjha sakta hoon, examples de sakta hoon, calculations solve kar sakta hoon aur coding mein madad kar sakta hoon.\n\nnexora ki khaas suvidhayein: PDF merge, split, compress, convert aur protect; calculator, percentage, unit conversion aur text tools.\n\nLimitations: Offline mode mein main built-in knowledge aur tools tak seemit hoon. Detailed open-ended answers ke liye connected AI backend zaroori hai; latest/current information ke liye Web Research ON karein. Agar mujhe jawab pakka na ho, main andaza lagane ke bajay apni limitation bataunga.";
     return null;
   }
 
@@ -1334,7 +1334,7 @@
       });
     } catch (error) {
       imageVerification.textContent = "Image verification could not load. Please refresh and try again.";
-      console.warn("nexora chat image verification failed to load.", error);
+      console.warn("papriva chat image verification failed to load.", error);
     }
   }
 
@@ -1465,7 +1465,7 @@
         selectedImageOriginalDataUrl = "";
         pookieHistory = pookieHistory.concat([{ role: "assistant", content: "An image was generated and is visible in the chat. Its text description/prompt is: " + String(data.promptUsed || prompt).slice(0, 1500) + ". Use this prompt context to answer follow-up questions about the generated image, while being clear that you cannot inspect visual details that are not stated in the prompt." }]).slice(-12);
       } catch (storageError) {
-        console.warn("nexora could not save this image to persistent chat history.", storageError);
+        console.warn("papriva could not save this image to persistent chat history.", storageError);
         const bubble = addMessage("Your image is ready.", "assistant");
         appendGeneratedImage(bubble.querySelector(".pm-assistant-content"), data.image);
         pookieHistory = pookieHistory.concat([{ role: "assistant", content: "An image was generated and is visible in the chat. Its text description/prompt is: " + String(data.promptUsed || prompt).slice(0, 1500) + ". Use this prompt context to answer follow-up questions about the generated image, while being clear that you cannot inspect visual details that are not stated in the prompt." }]).slice(-12);
@@ -1545,7 +1545,7 @@
       const reason = error && error.name === "AbortError"
         ? "The request timed out."
         : "The browser could not reach the AI server.";
-      console.warn("NEXORA AI connection error:", reason);
+      console.warn("PAPRIVA AI connection error:", reason);
       return false;
     } finally {
       if (requestTimeout !== null) window.clearTimeout(requestTimeout);
@@ -1587,7 +1587,7 @@
     if (!(/\b(how man?ny|how many|number of|count)\b.*\b(tools?|features)\b|\b(tools?|features)\b.*\b(how man?ny|how many|count)\b/.test(q))) return null;
     const count = document.querySelectorAll(".tools-container .tool-card").length;
     if (!count) return "I cannot count the tools until the tool list has loaded.";
-    return "nexora currently displays " + count + " tools. This count is read from the tool cards actually shown on this page.";
+    return "papriva currently displays " + count + " tools. This count is read from the tool cards actually shown on this page.";
   }
 
   function answer(question) {
@@ -1612,9 +1612,9 @@
     const hasDocumentContext = /\b(pdf|document|file|upload)\b|पीडीएफ|दस्तावेज/.test(q);
     const hasCodeContext = /\b(code|coding|program|programming|javascript|typescript|python|java|html|css|calculator|compiler|debug|algorithm|function|script|syntax|condition)\b/i.test(q);
     const hasFileIssue = /\b(not open|cannot open|can't open|won't open|error|failed|issue|problem|upload)\b|नहीं खुल|एरर|समस्या/.test(q);
-    if (hasDocumentContext && !hasCodeContext && hasFileIssue) return "First, check whether the file opens on your device outside nexora. Also confirm it is a PDF and the upload has finished.\n\nWhat exact error message do you see?";
+    if (hasDocumentContext && !hasCodeContext && hasFileIssue) return "First, check whether the file opens on your device outside papriva. Also confirm it is a PDF and the upload has finished.\n\nWhat exact error message do you see?";
     if (/\\b(?:ms\s+)?word\\b|\\bdocx\\b/.test(q) && /pdf|document|docx|convert|format|file/.test(q)) return "PDF and Word documents can have different layouts after conversion. Do you want to convert Word to PDF, convert PDF to Word, or fix formatting?";
-    if (/^(?:hello|hi|hey|namaste|नमस्ते|नमस्कार)[!,.?\\s]*$/i.test(q)) return "Hello! Main nexora assistant hoon. Aap mujhse kisi bhi topic par sawaal poochh sakte hain—Science, Maths, GK, Programming, writing, reasoning, PDF tools aur bahut kuchh. Detailed answers ke liye AI backend connected hona chahiye; latest information ke liye Web Research ON karein.";
+    if (/^(?:hello|hi|hey|namaste|नमस्ते|नमस्कार)[!,.?\\s]*$/i.test(q)) return "Hello! Main papriva assistant hoon. Aap mujhse kisi bhi topic par sawaal poochh sakte hain—Science, Maths, GK, Programming, writing, reasoning, PDF tools aur bahut kuchh. Detailed answers ke liye AI backend connected hona chahiye; latest information ke liye Web Research ON karein.";
     return "I don't have a reliable offline answer for that yet. Main kai tarah ke topics mein madad kar sakta hoon, lekin is sawaal ke liye connected AI backend ki zaroorat hai. Connection available na ho to main galat jawab banane ke bajay apni limitation bataunga.";
   }
 
@@ -1665,16 +1665,16 @@
           addMessage(offlinePdfReply, "assistant");
           pookieHistory = pookieHistory.concat([{ role: "assistant", content: offlinePdfReply }]).slice(-12);
         } else {
-          addMessage("Nexora AI se abhi connection nahi ho paaya. PDF ke sawaal ka detailed jawab dene ke liye connection dobara try karo.", "assistant");
+          addMessage("Papriva AI se abhi connection nahi ho paaya. PDF ke sawaal ka detailed jawab dene ke liye connection dobara try karo.", "assistant");
         }
         return;
       }
 
       if (hasMultipleRequests || isCodingQuestion) {
-        addMessage("Nexora AI se abhi connection nahi ho paaya, isliye main is coding ya multi-part request ka reliable jawab nahi de sakta. Please thodi der baad retry karo.", "assistant");
+        addMessage("Papriva AI se abhi connection nahi ho paaya, isliye main is coding ya multi-part request ka reliable jawab nahi de sakta. Please thodi der baad retry karo.", "assistant");
         return;
       }
-      addMessage("Nexora AI se abhi connection nahi ho paaya, isliye main tumhare poore message ka reliable jawab nahi de sakta. Please thodi der baad retry karo.", "assistant");
+      addMessage("Papriva AI se abhi connection nahi ho paaya, isliye main tumhare poore message ka reliable jawab nahi de sakta. Please thodi der baad retry karo.", "assistant");
       return;
     }
 
@@ -1685,7 +1685,7 @@
       return;
     }
 
-    // Unknown questions go to Cloudflare-hosted nexora assistant first.
+    // Unknown questions go to Cloudflare-hosted papriva assistant first.
     // Web Research runs only when the user explicitly turns it ON.
     const answeredByAssistant = await askNexoraAI(value);
     if (answeredByAssistant) return;
@@ -1693,7 +1693,7 @@
     const isCodingRequest = /\b(javascript|typescript|python|java|programming|coding|code|calculator|compiler|debug|algorithm|api|html|css)\b/i.test(value) ||
       /\b(write|create|build|implement|generate|make)\b.{0,50}\b(code|program|calculator|function|script|app|website)\b/i.test(value);
     if (isCodingRequest) {
-      addMessage("Nexora AI se abhi connection nahi ho paaya, isliye main coding request ka sahi runnable code generate nahi kar saka. Please thodi der baad retry karo; main ise galat offline lesson se answer nahi karunga.", "assistant");
+      addMessage("Papriva AI se abhi connection nahi ho paaya, isliye main coding request ka sahi runnable code generate nahi kar saka. Please thodi der baad retry karo; main ise galat offline lesson se answer nahi karunga.", "assistant");
       return;
     }
     const offlineEducation = window.PDFMASTER_EDUCATION && window.PDFMASTER_EDUCATION.answer(value);
@@ -1701,7 +1701,7 @@
     const offlineKnowledge = window.PDFMASTER_KNOWLEDGE && window.PDFMASTER_KNOWLEDGE.answer(value);
     if (offlineKnowledge) { addMessage(offlineKnowledge, "assistant"); return; }
 
-    addMessage("nexora assistant se connection nahi ho paya. Web Research OFF hai, isliye maine research search start nahi ki. Please check the Cloudflare /api/chat connection and try again.", "assistant");
+    addMessage("papriva assistant se connection nahi ho paya. Web Research OFF hai, isliye maine research search start nahi ki. Please check the Cloudflare /api/chat connection and try again.", "assistant");
   }
 
   form.addEventListener("submit", event => {
