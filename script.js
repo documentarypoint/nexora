@@ -1185,7 +1185,7 @@ async function compressPDF() {
             }
 
             sourceStructure = await PDFLib.PDFDocument.load(originalBytes);
-            pdfDocument = await pdfjsLib.getDocument({ data: new Uint8Array(originalBytes) }).promise;
+            pdfDocument = await pdfjsLib.getDocument({ data: new Uint8Array(originalBytes.slice(0)) }).promise;
             if (pdfDocument.numPages > 100) {
                 throw new Error("Visual compression supports up to 100 pages. Try Text-Safe mode for this PDF.");
             }
