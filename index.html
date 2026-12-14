@@ -548,30 +548,36 @@
 
                     <select id="compressionLevel">
 
-                        <option value="basic">
-                            Basic - Preserve Text
+                        <option value="lossless" selected>
+                            Lossless / Text-Safe (Recommended Default)
                         </option>
 
-                        <option value="recommended" selected>
-                            Recommended - Balanced
+                        <option value="balanced">
+                            Balanced Visual (150 DPI) — scanned PDFs
                         </option>
 
-                        <option value="high">
-                            High - Smaller File
+                        <option value="maximum">
+                            Maximum Compression (110 DPI) — rasterized
                         </option>
 
                         <option value="target">
-                            Target File Size - Custom Goal
+                            Target Size — readable quality floor
                         </option>
 
                     </select>
+                    <p class="compression-mode-note">
+                        Text-Safe mode keeps PDF text and vector content where supported.
+                        Visual modes convert pages to images; text will no longer be selectable.
+                    </p>
 
                     <div id="targetSizeControls" hidden>
                         <label for="targetFileSize">Choose target size</label>
                         <select id="targetFileSize">
+                            <option value="51200">50 KB</option>
                             <option value="102400">100 KB</option>
                             <option value="204800">200 KB</option>
-                            <option value="512000" selected>500 KB</option>
+                            <option value="204800">200 KB</option>
+                            <option value="512000">500 KB</option>
                             <option value="1048576">1 MB</option>
                             <option value="2097152">2 MB</option>
                             <option value="custom">Custom size</option>
