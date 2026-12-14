@@ -1108,172 +1108,155 @@ async function compressPDF() {
 
     const file = compressSelectedFile;
     const mode = compressionLevel.value;
-
     compressPDFButton.disabled = true;
     compressPDFButton.textContent = "Compressing...";
     compressPDFResult.textContent = "Please wait. Processing your PDF...";
 
     let pdfDocument = null;
-    // Keep the optional target available to the result-rendering section
-    // for every compression mode, not only the rasterized modes.
+    let sourceStructure = null;
+    let targetWarning = "";
+    let targetStatus = "";
     let requestedTargetBytes = null;
+    let keptOriginal = false;
+    let targetMet = false;
+
+    async function buildVisualPDF(documentRef, settings) {
+        const outputPDF = await PDFLib.PDFDocument.create();
+        const pages = [];
+
+        for (let pageNumber = 1; pageNumber <= documentRef.numPages; pageNumber++) {
+            compressPDFResult.textContent =
+                "Compressing page " + pageNumber + " of " + documentRef.numPages + "...";
+
+            const sourcePage = await documentRef.getPage(pageNumber);
+            const sourcePDFPage = sourceStructure.getPage(pageNumber - 1);
+            const size = sourcePDFPage.getSize();
+            const mediaBox = sourcePDFPage.getMediaBox();
+            const crop = sourcePDFPage.getCropBox();
+            const rotation = sourcePDFPage.getRotation();
+            const viewport = sourcePage.getViewport({ scale: settings.scale, rotation: 0 });
+            const canvas = document.createElement("canvas");
+
+            try {
+                canvas.width = Math.ceil(viewport.width);
+                canvas.height = Math.ceil(viewport.height);
+                const context = canvas.getContext("2d", { alpha: false });
+                if (!context) throw new Error("Unable to create canvas!");
+
+                context.fillStyle = "#ffffff";
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                await sourcePage.render({ canvasContext: context, viewport }).promise;
+
+                const dataUrl = canvas.toDataURL("image/jpeg", settings.quality);
+                const imageBytes = Uint8Array.from(atob(dataUrl.split(",")[1]), c => c.charCodeAt(0));
+                const image = await outputPDF.embedJpg(imageBytes);
+                const outputPage = outputPDF.addPage([size.width, size.height]);
+                outputPage.setMediaBox(mediaBox.x, mediaBox.y, mediaBox.width, mediaBox.height);
+
+                outputPage.drawImage(image, {
+                    x: crop.x, y: crop.y, width: crop.width, height: crop.height
+                });
+                outputPage.setRotation(PDFLib.degrees(rotation.angle));
+
+                outputPage.setCropBox(crop.x, crop.y, crop.width, crop.height);
+                pages.push(outputPage);
+            } finally {
+                canvas.width = 0;
+                canvas.height = 0;
+                sourcePage.cleanup();
+            }
+        }
+
+        const bytes = await outputPDF.save({ useObjectStreams: true });
+        return new Blob([bytes], { type: "application/pdf" });
+    }
 
     try {
         let outputBlob;
+        const originalBytes = await file.arrayBuffer();
 
-        if (mode === "basic") {
-            const pdf = await PDFLib.PDFDocument.load(
-                await file.arrayBuffer()
-            );
-
-            const compressedBytes = await pdf.save({
-                useObjectStreams: true
-            });
-
-            outputBlob = new Blob([compressedBytes], {
-                type: "application/pdf"
-            });
-
+        if (mode === "lossless") {
+            const pdf = await PDFLib.PDFDocument.load(originalBytes);
+            const bytes = await pdf.save({ useObjectStreams: true });
+            outputBlob = new Blob([bytes], { type: "application/pdf" });
         } else {
-            if (typeof pdfjsLib === "undefined") {
-                throw new Error("PDF.js library not found!");
+            if (typeof pdfjsLib === "undefined" || !PDFLib.PDFDocument) {
+                throw new Error("Required PDF processing libraries are unavailable.");
             }
 
-            if (!window.jspdf) {
-                throw new Error("jsPDF library not found!");
+            sourceStructure = await PDFLib.PDFDocument.load(originalBytes);
+            pdfDocument = await pdfjsLib.getDocument({ data: new Uint8Array(originalBytes.slice(0)) }).promise;
+            if (pdfDocument.numPages > 100) {
+                throw new Error("Visual compression supports up to 100 pages. Try Text-Safe mode for this PDF.");
             }
 
-            const settings = {
-                recommended: {
-                    scale: 1.25,
-                    quality: 0.72
-                },
-                high: {
-                    scale: 1.0,
-                    quality: 0.52
-                }
-            };
-
-            let selectedSettings = settings[mode];
-
-            if (mode === "target") {
+            if (mode === "balanced") {
+                outputBlob = await buildVisualPDF(pdfDocument, { scale: 1.6, quality: 0.78 });
+            } else if (mode === "maximum") {
+                outputBlob = await buildVisualPDF(pdfDocument, { scale: 1.25, quality: 0.62 });
+            } else if (mode === "target") {
                 requestedTargetBytes = getTargetSizeBytes();
-                const targetRatio = requestedTargetBytes / Math.max(file.size, 1);
-                // A practical first-pass estimate: lower targets reduce render
-                // resolution and JPEG quality. Output size still depends on content.
-                selectedSettings = {
-                    scale: Math.max(0.65, Math.min(1.35, Math.sqrt(targetRatio) * 1.25)),
-                    quality: Math.max(0.35, Math.min(0.84, 0.34 + targetRatio * 0.42))
-                };
-            }
+                const candidates = [
+                    { scale: 1.6, quality: 0.78 },
+                    { scale: 1.5, quality: 0.74 },
+                    { scale: 1.4, quality: 0.70 },
+                    { scale: 1.3, quality: 0.65 },
+                    { scale: 1.25, quality: 0.60 }
+                ];
 
-            if (!selectedSettings) {
+                for (let index = 0; index < candidates.length; index++) {
+                    outputBlob = await buildVisualPDF(pdfDocument, candidates[index]);
+                    if (outputBlob.size <= requestedTargetBytes) {
+                        targetStatus = "Target achieved: output is at or below " + formatPDFSize(requestedTargetBytes) + ".";
+                        break;
+                    }
+                    if (index === candidates.length - 1) {
+                        targetWarning = "Minimum readable size reached: " + formatPDFSize(outputBlob.size) +
+                            " (further compression would blur text).";
+                    }
+                }
+            } else {
                 throw new Error("Invalid compression level!");
             }
-
-            const bytes = new Uint8Array(await file.arrayBuffer());
-
-            pdfDocument = await pdfjsLib.getDocument({
-                data: bytes
-            }).promise;
-
-            const totalPages = pdfDocument.numPages;
-
-            if (totalPages > 100) {
-                throw new Error(
-                    "Strong compression supports up to 100 pages at a time. Try Basic mode for this PDF."
-                );
-            }
-
-            const { jsPDF } = window.jspdf;
-            let outputPDF = null;
-
-            for (let pageNumber = 1; pageNumber <= totalPages; pageNumber++) {
-                compressPDFResult.textContent =
-                    "Compressing page " + pageNumber + " of " + totalPages + "...";
-
-                const page = await pdfDocument.getPage(pageNumber);
-
-                const originalViewport = page.getViewport({ scale: 1 });
-                const viewport = page.getViewport({
-                    scale: selectedSettings.scale
-                });
-
-                const canvas = document.createElement("canvas");
-
-                try {
-                    canvas.width = Math.ceil(viewport.width);
-                    canvas.height = Math.ceil(viewport.height);
-
-                    const context = canvas.getContext("2d", {
-                        alpha: false
-                    });
-
-                    if (!context) {
-                        throw new Error("Unable to create canvas!");
-                    }
-
-                    context.fillStyle = "#ffffff";
-                    context.fillRect(0, 0, canvas.width, canvas.height);
-
-                    await page.render({
-                        canvasContext: context,
-                        viewport: viewport
-                    }).promise;
-
-                    const imageData = canvas.toDataURL(
-                        "image/jpeg",
-                        selectedSettings.quality
-                    );
-
-                    const pageWidth = originalViewport.width * 25.4 / 96;
-                    const pageHeight = originalViewport.height * 25.4 / 96;
-
-                    if (pageNumber === 1) {
-                        outputPDF = new jsPDF({
-                            orientation: pageWidth > pageHeight ? "landscape" : "portrait",
-                            unit: "mm",
-                            format: [pageWidth, pageHeight],
-                            compress: true
-                        });
-                    } else {
-                        outputPDF.addPage([pageWidth, pageHeight]);
-                    }
-
-                    outputPDF.addImage(
-                        imageData,
-                        "JPEG",
-                        0,
-                        0,
-                        pageWidth,
-                        pageHeight,
-                        undefined,
-                        "FAST"
-                    );
-                } finally {
-                    // Free canvas memory even if rendering or encoding fails.
-                    canvas.width = 0;
-                    canvas.height = 0;
-                    page.cleanup();
-                }
-            }
-
-            outputBlob = outputPDF.output("blob");
         }
 
-        if (!outputBlob) {
-            throw new Error("Compression failed!");
-        }
+        if (!outputBlob || !outputBlob.size) throw new Error("Compression failed!");
 
         const originalSize = file.size;
+        const generatedSize = outputBlob.size;
+        if (generatedSize >= originalSize) {
+            outputBlob = new Blob([originalBytes], { type: "application/pdf" });
+            keptOriginal = true;
+            targetStatus = "";
+
+            if (mode === "target") {
+                targetMet = originalSize <= requestedTargetBytes;
+                if (targetMet) {
+                    targetStatus = "Target already met: the original PDF is at or below " +
+                        formatPDFSize(requestedTargetBytes) + ".";
+                } else if (generatedSize > originalSize) {
+                    targetWarning = formatPDFSize(requestedTargetBytes) +
+                        " target could not be reached within the configured readability limit. " +
+                        "Original PDF has been retained because the generated output was larger.";
+                } else {
+                    targetWarning = formatPDFSize(requestedTargetBytes) +
+                        " target could not be reached within the configured readability limit. " +
+                        "Original PDF has been retained because the generated output was not smaller.";
+                }
+            } else if (generatedSize > originalSize) {
+                targetWarning = "Original PDF has been retained because the generated output was larger.";
+            } else {
+                targetWarning = "Original PDF has been retained because the generated output was not smaller.";
+            }
+        } else if (mode === "target") {
+            targetMet = generatedSize <= requestedTargetBytes;
+        }
+
         const compressedSize = outputBlob.size;
         const savedBytes = originalSize - compressedSize;
-
-        const savedPercentage =
-            (savedBytes / originalSize) * 100;
+        const savedPercentage = (savedBytes / originalSize) * 100;
 
         if (compressedPDFURL) URL.revokeObjectURL(compressedPDFURL);
-
         compressedPDFURL = URL.createObjectURL(outputBlob);
 
         const downloadLink = document.createElement("a");
@@ -1282,56 +1265,51 @@ async function compressPDF() {
         downloadLink.textContent = "Download Compressed PDF ↓";
 
         const resultTitle = document.createElement("h4");
-        resultTitle.textContent = "Compression Complete!";
-
+        resultTitle.textContent = keptOriginal ? "Original PDF Kept" : "Compression Complete!";
         const originalText = document.createElement("p");
         originalText.textContent = "Original Size: " + formatPDFSize(originalSize);
-
         const compressedText = document.createElement("p");
         compressedText.textContent = "Compressed Size: " + formatPDFSize(compressedSize);
-
         const savedText = document.createElement("p");
-        let targetText = null;
-
-        if (requestedTargetBytes !== null) {
-            targetText = document.createElement("p");
-            const difference = compressedSize - requestedTargetBytes;
-            targetText.textContent = difference <= 0
-                ? "Target achieved: output is at or below " + formatPDFSize(requestedTargetBytes) + "."
-                : "Target not reached: output is " + formatPDFSize(difference) + " above your selected target. Try a larger target to preserve more quality.";
-        }
-
-        if (savedBytes > 0) {
-            savedText.textContent =
-                "Saved: " + formatPDFSize(savedBytes) +
-                " (" + savedPercentage.toFixed(1) + "%)";
-        } else {
-            savedText.textContent =
-                "No size reduction. The new PDF is not smaller than the original.";
-        }
+        savedText.textContent = keptOriginal
+            ? "Saved 0% (Original Kept)"
+            : savedBytes > 0
+                ? "Saved: " + formatPDFSize(savedBytes) + " (" + savedPercentage.toFixed(1) + "%)"
+                : "No size reduction. The output is not smaller than the original.";
 
         compressPDFResult.innerHTML = "";
-        compressPDFResult.appendChild(resultTitle);
-        compressPDFResult.appendChild(originalText);
-        compressPDFResult.appendChild(compressedText);
-        compressPDFResult.appendChild(savedText);
-        if (targetText) compressPDFResult.appendChild(targetText);
+        compressPDFResult.dataset.keptOriginal = String(keptOriginal);
+        compressPDFResult.dataset.targetMet = String(targetMet);
+        compressPDFResult.append(resultTitle, originalText, compressedText, savedText);
+        if (mode !== "lossless" && !keptOriginal) {
+            const rasterNotice = document.createElement("p");
+            rasterNotice.className = "compression-raster-notice";
+            rasterNotice.setAttribute("role", "note");
+            rasterNotice.textContent = "Visual compression rasterizes each page; text will no longer be selectable or searchable.";
+            compressPDFResult.appendChild(rasterNotice);
+        }
+        if (targetStatus) {
+            const status = document.createElement("p");
+            status.setAttribute("role", "status");
+            status.textContent = targetStatus;
+            compressPDFResult.appendChild(status);
+        }
+        if (targetWarning) {
+            const warning = document.createElement("p");
+            warning.className = "compression-quality-warning";
+            warning.setAttribute("role", "status");
+            warning.textContent = targetWarning;
+            compressPDFResult.appendChild(warning);
+        }
         compressPDFResult.appendChild(downloadLink);
-
     } catch (error) {
         console.error(error);
-        compressPDFResult.textContent =
-            error.message || "Unable to compress PDF!";
-
+        compressPDFResult.textContent = error.message || "Unable to compress PDF!";
     } finally {
         if (pdfDocument) {
-            try {
-                await pdfDocument.destroy();
-            } catch (error) {
-                console.warn("PDF cleanup warning:", error);
-            }
+            try { await pdfDocument.destroy(); }
+            catch (error) { console.warn("PDF cleanup warning:", error); }
         }
-
         compressPDFButton.disabled = false;
         compressPDFButton.textContent = "Compress PDF →";
     }
