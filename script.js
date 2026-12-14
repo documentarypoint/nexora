@@ -1145,9 +1145,10 @@ async function compressPDF() {
                 const imageBytes = Uint8Array.from(atob(dataUrl.split(",")[1]), c => c.charCodeAt(0));
                 const image = await outputPDF.embedJpg(imageBytes);
                 const outputPage = outputPDF.addPage([size.width, size.height]);
+                outputPage.setMediaBox(mediaBox.x, mediaBox.y, mediaBox.width, mediaBox.height);
 
                 outputPage.drawImage(image, {
-                    x: 0, y: 0, width: size.width, height: size.height
+                    x: mediaBox.x, y: mediaBox.y, width: size.width, height: size.height
                 });
                 outputPage.setRotation(PDFLib.degrees(rotation.angle));
 
@@ -1239,6 +1240,13 @@ async function compressPDF() {
 
         compressPDFResult.innerHTML = "";
         compressPDFResult.append(resultTitle, originalText, compressedText, savedText);
+        if (mode !== "lossless") {
+            const rasterNotice = document.createElement("p");
+            rasterNotice.className = "compression-raster-notice";
+            rasterNotice.setAttribute("role", "note");
+            rasterNotice.textContent = "Visual compression rasterizes each page; text will no longer be selectable or searchable.";
+            compressPDFResult.appendChild(rasterNotice);
+        }
         if (targetWarning) {
             const warning = document.createElement("p");
             warning.className = "compression-quality-warning";
