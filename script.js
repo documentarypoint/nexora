@@ -1114,6 +1114,9 @@ async function compressPDF() {
     compressPDFResult.textContent = "Please wait. Processing your PDF...";
 
     let pdfDocument = null;
+    // Keep the optional target available to the result-rendering section
+    // for every compression mode, not only the rasterized modes.
+    let requestedTargetBytes = null;
 
     try {
         let outputBlob;
@@ -1152,7 +1155,6 @@ async function compressPDF() {
             };
 
             let selectedSettings = settings[mode];
-            let requestedTargetBytes = null;
 
             if (mode === "target") {
                 requestedTargetBytes = getTargetSizeBytes();
