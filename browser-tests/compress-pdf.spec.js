@@ -125,7 +125,7 @@ test.describe("Compress PDF", () => {
       expect(outputInfo.height).toBeCloseTo(560, 1);
       if (mode === "lossless") {
         expect(outputInfo.text).toContain("Papriva compression regression fixture");
-      } else {
+      } else if (!keptOriginal) {
         await expect(page.locator("#compressPDFResult")).toContainText("text will no longer be selectable or searchable");
       }
     });
@@ -166,7 +166,7 @@ test.describe("Compress PDF", () => {
     await expect(result).toHaveAttribute("data-target-met", "false");
     await expect(result.locator("h4")).toHaveText("Original PDF Kept");
     await expect(result).toContainText("Saved 0% (Original Kept)");
-    await expect(result).toContainText(/50(?:\\.0+)? KB target could not be reached within the configured readability limit\\. Original PDF has been retained because the generated output was larger\\./);
+    await expect(result).toContainText(/50(?:\.0+)? KB target could not be reached within the configured readability limit\. Original PDF has been retained because the generated output was larger\./);
     await expect(result).not.toContainText("Target achieved:");
 
     const downloadPromise = page.waitForEvent("download");
