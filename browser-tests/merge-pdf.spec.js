@@ -16,6 +16,8 @@ test.describe("Merge PDF", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
     await page.waitForFunction(() => Boolean(window.PDFLib && window.pdfjsLib));
+    await page.getByRole("button", { name: "Open Merge PDF" }).click();
+    await expect(page.locator("#toolWorkspace")).toBeVisible();
   });
 
   test("requires at least two selected PDFs", async ({ page }) => {
@@ -30,7 +32,7 @@ test.describe("Merge PDF", () => {
       expect(dialog.message()).toContain("at least 2 PDF files");
       await dialog.accept();
     });
-    await page.locator("#merge-pdf").getByRole("button", { name: /Merge PDF/ }).click();
+    await page.locator("#toolWorkspace").getByRole("button", { name: /Merge PDF/ }).click();
   });
 
   test("merges files in selected order and preserves page dimensions", async ({ page }) => {
