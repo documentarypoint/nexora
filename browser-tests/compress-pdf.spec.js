@@ -14,6 +14,34 @@ async function makePdf(page) {
   });
 }
 
+async function makeLargeImagePdf(page) {
+  return page.evaluate(async () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 520;
+    canvas.height = 720;
+    const context = canvas.getContext("2d");
+    const image = context.createImageData(canvas.width, canvas.height);
+    let seed = 123456789;
+    for (let i = 0; i < image.data.length; i += 4) {
+      seed = (1664525 * seed + 1013904223) >>> 0;
+      image.data[i] = seed & 255;
+      image.data[i + 1] = (seed >>> 8) & 255;
+      image.data[i + 2] = (seed >>> 16) & 255;
+      image.data[i + 3] = 255;
+    }
+    context.putImageData(image, 0, 0);
+    const jpeg = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.98));
+    const pdf = await PDFLib.PDFDocument.create();
+    const bytes = new Uint8Array(await jpeg.arrayBuffer());
+    const embedded = await pdf.embedJpg(bytes);
+    for (let i = 0; i < 4; i++) {
+      const sheet = pdf.addPage([420, 560]);
+      sheet.drawImage(embedded, { x: 0, y: 0, width: 420, height: 560 });
+    }
+    return Array.from(await pdf.save());
+  });
+}
+
 test.describe("Compress PDF", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
@@ -86,4 +114,18 @@ test.describe("Compress PDF", () => {
       }
     });
   }
+
+  test("target mode stops at the readability floor when 50 KB is not feasible", async ({ page }) => {
+    const source = await makeLargeImagePdf(page);
+    await page.locator("#compressPDFInput").setInputFiles({
+      name: "large-compression-fixture.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(source)
+    });
+    await page.locator("#compressionLevel").selectOption("target");
+    await page.locator("#targetFileSize").selectOption("51200");
+    await page.locator("#compressPDFButton").click();
+    await expect(page.locator("#compressPDFResult a[download]")).toBeVisible({ timeout: 60000 });
+    await expect(page.locator("#compressPDFResult")).toContainText("Minimum readable size reached:", { timeout: 60000 });
+  });
 });
