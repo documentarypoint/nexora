@@ -17,7 +17,8 @@
     "http://127.0.0.1:5501"
   ],
   "aliases": [
-    "nexora"
+    "nexora",
+    "papriva"
   ]
 });
 })(typeof window !== "undefined" ? window : globalThis);
