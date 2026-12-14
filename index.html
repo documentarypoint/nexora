@@ -559,7 +559,28 @@
                             High - Smaller File
                         </option>
 
+                        <option value="target">
+                            Target File Size - Custom Goal
+                        </option>
+
                     </select>
+
+                    <div id="targetSizeControls" hidden>
+                        <label for="targetFileSize">Choose target size</label>
+                        <select id="targetFileSize">
+                            <option value="102400">100 KB</option>
+                            <option value="204800">200 KB</option>
+                            <option value="512000" selected>500 KB</option>
+                            <option value="1048576">1 MB</option>
+                            <option value="2097152">2 MB</option>
+                            <option value="custom">Custom size</option>
+                        </select>
+                        <div id="customTargetSizeControls" hidden>
+                            <label for="customTargetSize">Custom size (KB)</label>
+                            <input type="number" id="customTargetSize" min="50" max="102400" step="1" value="750" inputmode="numeric">
+                        </div>
+                        <p>Target size is an estimate, not a guarantee. The compressor balances image quality and file size; some PDFs cannot reach very small targets.</p>
+                    </div>
 
                     <p id="compressionWarning">
                         Basic mode rewrites the PDF structure and may not reduce file size.
