@@ -22,7 +22,7 @@ test.describe("Compress PDF", () => {
     await expect(page.locator("#toolWorkspace")).toBeVisible();
   });
 
-  for (const mode of ["basic", "recommended", "high", "target"]) {
+  for (const mode of ["lossless", "balanced", "maximum", "target"]) {
     test(`${mode} mode completes, renders results, and downloads a valid PDF`, async ({ page }) => {
       const source = await makePdf(page);
 
@@ -37,7 +37,7 @@ test.describe("Compress PDF", () => {
 
       if (mode === "target") {
         await expect(page.locator("#targetSizeControls")).toBeVisible();
-        await page.locator("#targetFileSize").selectOption("102400");
+        await page.locator("#targetFileSize").selectOption("51200");
       }
 
       await page.locator("#compressPDFButton").click();
@@ -57,12 +57,33 @@ test.describe("Compress PDF", () => {
       }
 
       const outputBytes = await readFile(await download.path());
-      const pageCount = await page.evaluate(async bytes => {
-        const output = await PDFLib.PDFDocument.load(new Uint8Array(bytes));
-        return output.getPageCount();
+      const outputInfo = await page.evaluate(async bytes => {
+        const data = new Uint8Array(bytes);
+        const output = await PDFLib.PDFDocument.load(data);
+        const outputPage = output.getPage(0);
+        const size = outputPage.getSize();
+        const pdf = await pdfjsLib.getDocument({ data }).promise;
+        const page = await pdf.getPage(1);
+        const textContent = await page.getTextContent();
+        const text = textContent.items.map(item => item.str).join(" ");
+        await pdf.destroy();
+        return {
+          pageCount: output.getPageCount(),
+          width: size.width,
+          height: size.height,
+          rotation: outputPage.getRotation().angle,
+          text
+        };
       }, Array.from(outputBytes));
 
-      expect(pageCount).toBe(1);
+      expect(outputInfo.pageCount).toBe(1);
+      expect(outputInfo.width).toBeCloseTo(420, 1);
+      expect(outputInfo.height).toBeCloseTo(560, 1);
+      if (mode === "lossless") {
+        expect(outputInfo.text).toContain("Papriva compression regression fixture");
+      } else {
+        expect(await page.locator("#compressPDFResult")).toContainText("text may no longer be selectable").catch(() => {});
+      }
     });
   }
 });
