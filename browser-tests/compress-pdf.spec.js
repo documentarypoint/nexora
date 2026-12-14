@@ -17,7 +17,7 @@ async function makePdf(page) {
 test.describe("Compress PDF", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
-    await page.waitForFunction(() => Boolean(window.PDFLib && window.pdfjsLib && window.jspdf));
+    await page.waitForFunction(() => Boolean(window.PDFLib && window.pdfjsLib));
     await page.locator("#compress-pdf h3").click();
     await expect(page.locator("#toolWorkspace")).toBeVisible();
   });
