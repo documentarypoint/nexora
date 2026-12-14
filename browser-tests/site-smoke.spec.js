@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("Nexora homepage loads in Chromium", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/nexora/i);
-  await expect(page.getByRole("heading", { name: /Free Online PDF Tools/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Free Online PDF\s*&\s*Image Tools/i })).toBeVisible();
 });
 
 test("tool search filters the tools list", async ({ page }) => {
