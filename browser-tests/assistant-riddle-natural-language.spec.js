@@ -17,7 +17,7 @@ test("Assistant sends a riddle to AI and renders a natural-language answer, not 
   });
 
   await page.goto("/");
-  await page.getByRole("button", { name: "Open nexora Assistant" }).click();
+  await page.getByRole("button", { name: "Open papriva Assistant" }).click();
   const input = page.getByRole("textbox", { name: "Type your question" });
   await input.fill(prompt);
   await page.getByRole("button", { name: "Send message" }).click();
