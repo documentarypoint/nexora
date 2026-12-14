@@ -128,11 +128,11 @@ test.describe("Merge PDF", () => {
     ]);
 
     await expect(page.locator(".pm-merge-file-card")).toHaveCount(2);
-    page.once("dialog", async dialog => {
-      expect(dialog.message()).toContain("Unable to merge these PDFs");
-      await dialog.accept();
-    });
+    const dialogPromise = page.waitForEvent("dialog");
     await page.locator("#toolWorkspace").getByRole("button", { name: /Merge PDF/ }).click();
+    const dialog = await dialogPromise;
+    expect(dialog.message()).toContain("Unable to merge these PDFs");
+    await dialog.accept();
   });
 
 
@@ -205,11 +205,11 @@ test.describe("Merge PDF", () => {
     ]);
     await expect(page.locator(".pm-merge-file-card")).toHaveCount(2);
 
-    page.once("dialog", async dialog => {
-      expect(dialog.message()).toContain("password-protected");
-      await dialog.accept();
-    });
+    const dialogPromise = page.waitForEvent("dialog");
     await page.locator("#toolWorkspace").getByRole("button", { name: /Merge PDF/ }).click();
+    const dialog = await dialogPromise;
+    expect(dialog.message()).toContain("password-protected");
+    await dialog.accept();
   });
 
 });
