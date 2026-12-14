@@ -589,10 +589,10 @@
                     </div>
 
                     <p id="compressionWarning">
-                        Basic mode rewrites the PDF structure and may not reduce file size.
-                        Recommended and High modes convert pages into images to reduce size;
-                        selectable text, links, forms and accessibility features may not be preserved.
-                        Keep your original PDF.
+                        Lossless / Text-Safe rewrites the PDF structure while preserving text and vector content where supported.
+                        Balanced Visual and Maximum Compression rasterize pages into images; text will no longer be selectable or searchable.
+                        Target Size adjusts visual compression within its configured quality limits.
+                        If the generated output is not smaller, the original PDF is retained.
                     </p>
 
                     <div class="tool-actions">
@@ -889,10 +889,13 @@
             <details>
                 <summary>5. Can I compress PDF files?</summary>
                 <p>
-                    Yes. Select a PDF file and choose a compression
-                    level. Basic mode aims to preserve text, while
-                    Recommended and High modes may convert pages
-                    into images. The final file size can vary.
+                    Yes. Lossless / Text-Safe preserves text and vector
+                    content where supported. Balanced Visual and Maximum
+                    Compression convert pages into images, so text will no
+                    longer be selectable or searchable. Target Size attempts
+                    to reach your requested size within configured quality
+                    limits. If compression produces a larger file, the
+                    original PDF is retained.
                 </p>
             </details>
 
