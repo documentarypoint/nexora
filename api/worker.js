@@ -1,7 +1,7 @@
 import { inspectGeneratedCode } from "./code-validator.js";
 import { BRAND } from "./brand-config.js";
 /*
- * nexora Assistant + Image API
+ * papriva Assistant + Image API
  * Deploy as a Cloudflare Worker.
  * Add an AI binding named AI in Worker Settings > Bindings.
  */
@@ -158,7 +158,7 @@ export default {
       return json({ error: "Please send a JSON object." }, 400, allowedOrigin);
     }
 
-    // nexora assistant: Cloudflare-hosted language model. No third-party API key is exposed.
+    // papriva assistant: Cloudflare-hosted language model. No third-party API key is exposed.
     // Document Q&A accepts extracted plain text only. Raw PDF/file bytes are never accepted here.
     if (url.pathname === "/api/document") {
       if (!env.AI || typeof env.AI.run !== "function") return json({ error: "Papriva document assistance is not configured yet." }, 503, allowedOrigin);
@@ -196,7 +196,7 @@ export default {
 
     if (url.pathname === "/api/chat") {
       if (!env.AI || typeof env.AI.run !== "function") {
-        return json({ error: "nexora assistant is not configured yet. Add the Cloudflare Workers AI binding named AI." }, 503, allowedOrigin);
+        return json({ error: "papriva assistant is not configured yet. Add the Cloudflare Workers AI binding named AI." }, 503, allowedOrigin);
       }
 
       const incoming = Array.isArray(body.messages) ? body.messages : [];
@@ -302,7 +302,7 @@ export default {
             finishReason: result?.choices?.[0]?.finish_reason || result?.choices?.[0]?.finishReason || null,
             modelDurationMs: Date.now() - requestStartedAt
           });
-          return json({ error: "nexora assistant did not return an answer. Please try again." }, 502, allowedOrigin);
+          return json({ error: "papriva assistant did not return an answer. Please try again." }, 502, allowedOrigin);
         }
 
         // Only run the repair pass for coding requests that fail lightweight checks.
@@ -321,7 +321,7 @@ export default {
                 messages: [
                   {
                     role: "system",
-                    content: "You are nexora assistant code repair pass. Return one complete corrected answer to the original request. Fix every listed structural or security finding and preserve requested behavior. For a requested single-file HTML solution, return exactly one complete html code fence with embedded CSS and JavaScript. Never use eval() or the Function constructor, including new Function(), to execute input. For calculators, handle division by zero and reject NaN or non-finite results with a clear error message. Never put explanations, instructions, or prose inside code. Do not add external CDN links unless explicitly requested. Do not claim execution or runtime testing. Check tags, CSS declarations, JavaScript syntax, function names, event handlers, normal cases, and edge cases."
+                    content: "You are papriva assistant code repair pass. Return one complete corrected answer to the original request. Fix every listed structural or security finding and preserve requested behavior. For a requested single-file HTML solution, return exactly one complete html code fence with embedded CSS and JavaScript. Never use eval() or the Function constructor, including new Function(), to execute input. For calculators, handle division by zero and reject NaN or non-finite results with a clear error message. Never put explanations, instructions, or prose inside code. Do not add external CDN links unless explicitly requested. Do not claim execution or runtime testing. Check tags, CSS declarations, JavaScript syntax, function names, event handlers, normal cases, and edge cases."
                   },
                   {
                     role: "user",
@@ -400,7 +400,7 @@ export default {
       const userAskedRemoveBackground = /(?:remove|erase|delete|clear)\s+(?:the\s+)?background|background\s+(?:remove|hatao)|(?:background\s+hata\s*o)|(?:hata\s*o\s+background)|पृष्ठभूमि\s*(?:हटाओ|हटा\s*दो)/i.test(userPrompt);
       // Paid Bria background removal is deliberately disabled. Fail closed before any AI model call.
       if (userAskedRemoveBackground) {
-        return json({ error: "Background removal is temporarily disabled in nexora. No background-removal model was called." }, 410, allowedOrigin);
+        return json({ error: "Background removal is temporarily disabled in papriva. No background-removal model was called." }, 410, allowedOrigin);
       }
       const styleNames = {
         auto: "Choose the visual treatment that best fits the user's request.",
@@ -447,7 +447,7 @@ export default {
             messages: [
               {
                 role: "system",
-                content: "You are nexora's image-prompt editor. Convert the user's image idea into one clear, vivid, model-ready English prompt. Preserve the user's actual subject, requested details, intended mood, and composition. The selected visual style is authoritative. For photorealistic photography, explicitly describe a believable real-world photograph with natural skin and material textures, physically plausible anatomy, realistic environmental details, natural cinematic lighting, DSLR photography, sharp subject focus, and high detail; use quality descriptors such as 8K-detail only as an aesthetic target, never as a claim about the model output resolution. Do not turn religious figures or people into cartoons when photorealistic is selected. For 3D, anime, cinematic, illustration, watercolor, pixel-art, or minimalist styles, follow that selected style instead and do not append photorealistic wording. Preserve the user's actual subject, requested details, intended mood, and composition. Add only useful visual details that support the request; never replace the subject or invent important objects. Resolve minor ambiguity with sensible defaults rather than asking questions. Avoid text inside the image unless the user explicitly requests it. Keep the prompt under 220 words. Do not add explanations, headings, quotation marks, or markdown. Keep content non-graphic and age-appropriate."
+                content: "You are papriva's image-prompt editor. Convert the user's image idea into one clear, vivid, model-ready English prompt. Preserve the user's actual subject, requested details, intended mood, and composition. The selected visual style is authoritative. For photorealistic photography, explicitly describe a believable real-world photograph with natural skin and material textures, physically plausible anatomy, realistic environmental details, natural cinematic lighting, DSLR photography, sharp subject focus, and high detail; use quality descriptors such as 8K-detail only as an aesthetic target, never as a claim about the model output resolution. Do not turn religious figures or people into cartoons when photorealistic is selected. For 3D, anime, cinematic, illustration, watercolor, pixel-art, or minimalist styles, follow that selected style instead and do not append photorealistic wording. Preserve the user's actual subject, requested details, intended mood, and composition. Add only useful visual details that support the request; never replace the subject or invent important objects. Resolve minor ambiguity with sensible defaults rather than asking questions. Avoid text inside the image unless the user explicitly requests it. Keep the prompt under 220 words. Do not add explanations, headings, quotation marks, or markdown. Keep content non-graphic and age-appropriate."
               },
               {
                 role: "user",
@@ -511,6 +511,6 @@ export default {
     }
 
     // Fail closed: no external AI provider or paid web-research fallback is configured.
-    return json({ error: "Web Research is disabled. nexora uses Cloudflare Workers AI for chat and image generation." }, 503, allowedOrigin);
+    return json({ error: "Web Research is disabled. papriva uses Cloudflare Workers AI for chat and image generation." }, 503, allowedOrigin);
   }
 };
