@@ -40,8 +40,12 @@ test.describe("Compress PDF", () => {
         await page.locator("#targetFileSize").selectOption("102400");
       }
 
-      const downloadPromise = page.waitForEvent("download");
       await page.locator("#compressPDFButton").click();
+      const downloadLink = page.locator("#compressPDFResult a[download]");
+      await expect(downloadLink).toBeVisible();
+
+      const downloadPromise = page.waitForEvent("download");
+      await downloadLink.click();
       const download = await downloadPromise;
 
       expect(download.suggestedFilename()).toBe("papriva_Compressed.pdf");
