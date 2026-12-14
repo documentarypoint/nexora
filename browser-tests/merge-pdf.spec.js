@@ -135,4 +135,41 @@ test.describe("Merge PDF", () => {
     await page.locator("#toolWorkspace").getByRole("button", { name: /Merge PDF/ }).click();
   });
 
+
+  test("reorders individual pages before merging", async ({ page }) => {
+    const first = await makePdf(page, [[300, 400], [420, 560], [600, 800]]);
+    const second = await makePdf(page, [[500, 700]]);
+
+    await page.locator("#pdfInput").setInputFiles([
+      { name: "ordered.pdf", mimeType: "application/pdf", buffer: Buffer.from(first) },
+      { name: "last.pdf", mimeType: "application/pdf", buffer: Buffer.from(second) }
+    ]);
+    await expect(page.locator("#mergePagePreviews .pm-merge-page-card")).toHaveCount(4);
+
+    const pageOne = page.locator("#mergePagePreviews .pm-merge-page-card").filter({ hasText: "Page 1" }).first();
+    const pageThree = page.locator("#mergePagePreviews .pm-merge-page-card").filter({ hasText: "Page 3" }).first();
+    await pageThree.dragTo(pageOne);
+
+    await expect(page.locator("#mergePagePreviews .pm-merge-page-card").first()).toContainText("Page 3");
+
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator("#toolWorkspace").getByRole("button", { name: /Merge PDF/ }).click();
+    const download = await downloadPromise;
+    const outputBytes = await readFile(await download.path());
+    const result = await page.evaluate(async bytes => {
+      const pdf = await PDFLib.PDFDocument.load(new Uint8Array(bytes));
+      return pdf.getPages().map(page => {
+        const box = page.getMediaBox();
+        return { width: box.width, height: box.height };
+      });
+    }, Array.from(outputBytes));
+
+    expect(result).toEqual([
+      { width: 600, height: 800 },
+      { width: 300, height: 400 },
+      { width: 420, height: 560 },
+      { width: 500, height: 700 }
+    ]);
+  });
+
 });
