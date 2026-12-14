@@ -1651,9 +1651,25 @@
       /\b(how are you|are you okay|kya haal|kaise ho|tum thik ho|kya tum|tell me about yourself|joke suna|ek joke)\b/i.test(value);
     const isClearPdfTask = /\b(pdf|document|merge|split|compress|convert|protect)\b|पीडीएफ|दस्तावेज/i.test(value);
 
-    if (hasMultipleRequests || isCodingQuestion || (isNaturalChat && !isClearPdfTask)) {
+    // Route ordinary PDF questions to the AI first so users get contextual,
+    // complete answers instead of being trapped in one-step canned replies.
+    // Keep local PDF guidance only as a fallback when the AI server is unreachable.
+    if (hasMultipleRequests || isCodingQuestion || isClearPdfTask || (isNaturalChat && !isClearPdfTask)) {
       const answeredByAssistant = await askNexoraAI(value);
       if (answeredByAssistant) return;
+
+      if (isClearPdfTask && !hasMultipleRequests && !isCodingQuestion) {
+        const offlinePdfReply = answer(value);
+        const isFallback = offlinePdfReply.startsWith("I don't have a reliable offline answer for that yet.");
+        if (!isFallback) {
+          addMessage(offlinePdfReply, "assistant");
+          pookieHistory = pookieHistory.concat([{ role: "assistant", content: offlinePdfReply }]).slice(-12);
+        } else {
+          addMessage("Nexora AI se abhi connection nahi ho paaya. PDF ke sawaal ka detailed jawab dene ke liye connection dobara try karo.", "assistant");
+        }
+        return;
+      }
+
       if (hasMultipleRequests || isCodingQuestion) {
         addMessage("Nexora AI se abhi connection nahi ho paaya, isliye main is coding ya multi-part request ka reliable jawab nahi de sakta. Please thodi der baad retry karo.", "assistant");
         return;
