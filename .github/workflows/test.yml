@@ -9,7 +9,9 @@ on:
         type: boolean
         default: false
   pull_request:
-    branches: [PDFmaster-UPGRADE]
+    branches:
+      - PDFmaster-UPGRADE
+      - feat/papriva-sprint2-foundation
   push:
     branches:
       - fix/nexora-coding-quality
