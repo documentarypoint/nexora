@@ -15,6 +15,7 @@ export const BRAND = Object.freeze({
     "http://127.0.0.1:5501"
   ],
   "aliases": [
-    "nexora"
+    "nexora",
+    "papriva"
   ]
 });
