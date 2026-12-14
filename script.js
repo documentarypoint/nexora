@@ -1128,6 +1128,8 @@ async function compressPDF() {
             const sourcePage = await documentRef.getPage(pageNumber);
             const sourcePDFPage = sourceStructure.getPage(pageNumber - 1);
             const size = sourcePDFPage.getSize();
+            const mediaBox = sourcePDFPage.getMediaBox();
+            const crop = sourcePDFPage.getCropBox();
             const rotation = sourcePDFPage.getRotation();
             const viewport = sourcePage.getViewport({ scale: settings.scale, rotation: 0 });
             const canvas = document.createElement("canvas");
