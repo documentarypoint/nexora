@@ -49,7 +49,7 @@ test.describe("Merge PDF", () => {
     const downloadPromise = page.waitForEvent("download");
     await page.locator("#toolWorkspace").getByRole("button", { name: /Merge PDF/ }).click();
     const download = await downloadPromise;
-    expect(download.suggestedFilename()).toBe("nexora_Merged.pdf");
+    expect(download.suggestedFilename()).toBe("papriva_Merged.pdf");
 
     const outputPath = await download.path();
     const outputBytes = await readFile(outputPath);
