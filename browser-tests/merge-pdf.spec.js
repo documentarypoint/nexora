@@ -80,4 +80,59 @@ test.describe("Merge PDF", () => {
 
     await expect(page.locator(".pm-merge-file-card")).toHaveCount(0);
   });
+
+  test("merges only retained pages and preserves per-page rotation", async ({ page }) => {
+    const first = await makePdf(page, [[300, 400], [420, 560], [600, 800]]);
+    const second = await makePdf(page, [[500, 700]]);
+
+    await page.locator("#pdfInput").setInputFiles([
+      { name: "pages.pdf", mimeType: "application/pdf", buffer: Buffer.from(first) },
+      { name: "appendix.pdf", mimeType: "application/pdf", buffer: Buffer.from(second) }
+    ]);
+
+    await expect(page.locator("#mergePagePreviews .pm-merge-page-card")).toHaveCount(4);
+
+    const pageTwo = page.locator("#mergePagePreviews .pm-merge-page-card").filter({ hasText: "Page 2" }).first();
+    await pageTwo.getByRole("button", { name: "Delete page 2" }).click();
+    await pageTwo.getByRole("button", { name: "Delete", exact: true }).click();
+
+    await expect(page.locator("#mergePagePreviews .pm-merge-page-card")).toHaveCount(3);
+    const pageThree = page.locator("#mergePagePreviews .pm-merge-page-card").filter({ hasText: "Page 3" }).first();
+    await pageThree.getByRole("button", { name: "Rotate page 3 right" }).click();
+    await expect(pageThree.locator(".pm-merge-rotation-badge")).toHaveText("90°");
+
+    const downloadPromise = page.waitForEvent("download");
+    await page.locator("#toolWorkspace").getByRole("button", { name: /Merge PDF/ }).click();
+    const download = await downloadPromise;
+    const outputBytes = await readFile(await download.path());
+    const result = await page.evaluate(async bytes => {
+      const pdf = await PDFLib.PDFDocument.load(new Uint8Array(bytes));
+      return pdf.getPages().map(page => {
+        const box = page.getMediaBox();
+        return { width: box.width, height: box.height, rotation: page.getRotation().angle };
+      });
+    }, Array.from(outputBytes));
+
+    expect(result).toEqual([
+      { width: 300, height: 400, rotation: 0 },
+      { width: 600, height: 800, rotation: 90 },
+      { width: 500, height: 700, rotation: 0 }
+    ]);
+  });
+
+  test("shows a readable error when a selected PDF is corrupt", async ({ page }) => {
+    const valid = await makePdf(page, [[300, 400]]);
+    await page.locator("#pdfInput").setInputFiles([
+      { name: "valid.pdf", mimeType: "application/pdf", buffer: Buffer.from(valid) },
+      { name: "corrupt.pdf", mimeType: "application/pdf", buffer: Buffer.from("not a real PDF document") }
+    ]);
+
+    await expect(page.locator(".pm-merge-file-card")).toHaveCount(2);
+    page.once("dialog", async dialog => {
+      expect(dialog.message()).toContain("Unable to merge these PDFs");
+      await dialog.accept();
+    });
+    await page.locator("#toolWorkspace").getByRole("button", { name: /Merge PDF/ }).click();
+  });
+
 });
