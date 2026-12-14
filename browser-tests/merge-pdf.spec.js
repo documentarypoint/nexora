@@ -16,7 +16,7 @@ test.describe("Merge PDF", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/");
     await page.waitForFunction(() => Boolean(window.PDFLib && window.pdfjsLib));
-    await page.getByRole("button", { name: "Open Merge PDF" }).click();
+    await page.locator("#merge-pdf h3").click();
     await expect(page.locator("#toolWorkspace")).toBeVisible();
   });
 
