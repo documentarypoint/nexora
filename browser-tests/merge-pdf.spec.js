@@ -30,7 +30,7 @@ test.describe("Merge PDF", () => {
       expect(dialog.message()).toContain("at least 2 PDF files");
       await dialog.accept();
     });
-    await page.locator('#merge-pdf button[onclick*="mergePDFs"]').click();
+    await page.locator("#merge-pdf").getByRole("button", { name: /Merge PDF/ }).click();
   });
 
   test("merges files in selected order and preserves page dimensions", async ({ page }) => {
@@ -45,7 +45,7 @@ test.describe("Merge PDF", () => {
     await expect(page.locator(".pm-merge-file-card")).toHaveCount(2);
 
     const downloadPromise = page.waitForEvent("download");
-    await page.locator('#merge-pdf button[onclick*="mergePDFs"]').click();
+    await page.locator("#merge-pdf").getByRole("button", { name: /Merge PDF/ }).click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toBe("nexora_Merged.pdf");
 
