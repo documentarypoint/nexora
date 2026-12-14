@@ -1113,6 +1113,7 @@ async function compressPDF() {
     compressPDFResult.textContent = "Please wait. Processing your PDF...";
 
     let pdfDocument = null;
+    let sourceStructure = null;
     let targetWarning = "";
 
     async function buildVisualPDF(documentRef, settings) {
@@ -1124,8 +1125,6 @@ async function compressPDF() {
                 "Compressing page " + pageNumber + " of " + documentRef.numPages + "...";
 
             const sourcePage = await documentRef.getPage(pageNumber);
-            const sourceBytes = await file.arrayBuffer();
-            const sourceStructure = await PDFLib.PDFDocument.load(sourceBytes);
             const sourcePDFPage = sourceStructure.getPage(pageNumber - 1);
             const size = sourcePDFPage.getSize();
             const rotation = sourcePDFPage.getRotation();
@@ -1175,10 +1174,11 @@ async function compressPDF() {
             const bytes = await pdf.save({ useObjectStreams: true });
             outputBlob = new Blob([bytes], { type: "application/pdf" });
         } else {
-            if (typeof pdfjsLib === "undefined" || !window.jspdf && !PDFLib.PDFDocument) {
+            if (typeof pdfjsLib === "undefined" || !PDFLib.PDFDocument) {
                 throw new Error("Required PDF processing libraries are unavailable.");
             }
 
+            sourceStructure = await PDFLib.PDFDocument.load(originalBytes);
             pdfDocument = await pdfjsLib.getDocument({ data: new Uint8Array(originalBytes) }).promise;
             if (pdfDocument.numPages > 100) {
                 throw new Error("Visual compression supports up to 100 pages. Try Text-Safe mode for this PDF.");
