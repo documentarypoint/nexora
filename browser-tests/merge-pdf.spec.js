@@ -172,4 +172,31 @@ test.describe("Merge PDF", () => {
     ]);
   });
 
+
+  test("explains when a PDF cannot be opened because it is encrypted", async ({ page }) => {
+    const first = await makePdf(page, [[300, 400]]);
+    const second = await makePdf(page, [[500, 700]]);
+    await page.locator("#pdfInput").setInputFiles([
+      { name: "readable.pdf", mimeType: "application/pdf", buffer: Buffer.from(first) },
+      { name: "locked.pdf", mimeType: "application/pdf", buffer: Buffer.from(second) }
+    ]);
+    await expect(page.locator(".pm-merge-file-card")).toHaveCount(2);
+
+    await page.evaluate(() => {
+      const originalLoad = PDFLib.PDFDocument.load;
+      let loadCount = 0;
+      PDFLib.PDFDocument.load = async function(...args) {
+        loadCount++;
+        if (loadCount === 2) throw new Error("Input document is encrypted");
+        return originalLoad.apply(this, args);
+      };
+    });
+
+    page.once("dialog", async dialog => {
+      expect(dialog.message()).toContain("password-protected");
+      await dialog.accept();
+    });
+    await page.locator("#toolWorkspace").getByRole("button", { name: /Merge PDF/ }).click();
+  });
+
 });
