@@ -77,14 +77,30 @@ test.describe("Compress PDF", () => {
       const download = await downloadPromise;
 
       expect(download.suggestedFilename()).toBe("papriva_Compressed.pdf");
-      await expect(page.locator("#compressPDFResult h4")).toHaveText("Compression Complete!");
-      await expect(page.locator("#compressPDFResult")).toContainText("Original Size:");
-      await expect(page.locator("#compressPDFResult")).toContainText("Compressed Size:");
+      const result = page.locator("#compressPDFResult");
+      await expect(result).toContainText("Original Size:");
+      await expect(result).toContainText("Compressed Size:");
+      const keptOriginal = await result.getAttribute("data-kept-original") === "true";
+      if (keptOriginal) {
+        await expect(result.locator("h4")).toHaveText("Original PDF Kept");
+        await expect(result).toContainText("Saved 0% (Original Kept)");
+        await expect(result).not.toContainText("text will no longer be selectable or searchable");
+      } else {
+        await expect(result.locator("h4")).toHaveText("Compression Complete!");
+        if (mode !== "lossless") {
+          await expect(result).toContainText("text will no longer be selectable or searchable");
+        }
+      }
       if (mode === "target") {
-        await expect(page.locator("#compressPDFResult")).toContainText(/Target achieved:|Minimum readable size reached:/);
+        await expect(result).toHaveAttribute("data-target-met", /true|false/);
+        await expect(result).toContainText(/Target achieved:|Target already met:|Minimum readable size reached:/);
       }
 
       const outputBytes = await readFile(await download.path());
+      if (keptOriginal) {
+        expect(outputBytes.length).toBe(source.length);
+        expect(outputBytes.equals(Buffer.from(source))).toBe(true);
+      }
       const outputInfo = await page.evaluate(async bytes => {
         const data = new Uint8Array(bytes);
         const output = await PDFLib.PDFDocument.load(data);
@@ -126,6 +142,38 @@ test.describe("Compress PDF", () => {
     await page.locator("#targetFileSize").selectOption("51200");
     await page.locator("#compressPDFButton").click();
     await expect(page.locator("#compressPDFResult a[download]")).toBeVisible({ timeout: 60000 });
-    await expect(page.locator("#compressPDFResult")).toContainText("Minimum readable size reached:", { timeout: 60000 });
+    await expect(page.locator("#compressPDFResult")).toContainText(/Minimum readable size reached:|target could not be reached within the configured readability limit/, { timeout: 60000 });
+  });
+
+  test("target mode retains the exact original bytes when generated output is larger", async ({ page }) => {
+    const source = await makeLargeImagePdf(page);
+    const original = Buffer.from(source);
+    expect(original.length).toBeGreaterThan(51200);
+
+    await page.locator("#compressPDFInput").setInputFiles({
+      name: "larger-output-fixture.pdf",
+      mimeType: "application/pdf",
+      buffer: original
+    });
+    await page.locator("#compressionLevel").selectOption("target");
+    await page.locator("#targetFileSize").selectOption("51200");
+    await page.locator("#compressPDFButton").click();
+
+    const result = page.locator("#compressPDFResult");
+    const downloadLink = result.locator("a[download]");
+    await expect(downloadLink).toBeVisible({ timeout: 60000 });
+    await expect(result).toHaveAttribute("data-kept-original", "true");
+    await expect(result).toHaveAttribute("data-target-met", "false");
+    await expect(result.locator("h4")).toHaveText("Original PDF Kept");
+    await expect(result).toContainText("Saved 0% (Original Kept)");
+    await expect(result).toContainText(/50(?:\\.0+)? KB target could not be reached within the configured readability limit\\. Original PDF has been retained because the generated output was larger\\./);
+    await expect(result).not.toContainText("Target achieved:");
+
+    const downloadPromise = page.waitForEvent("download");
+    await downloadLink.click();
+    const download = await downloadPromise;
+    const output = await readFile(await download.path());
+    expect(output.length).toBe(original.length);
+    expect(output.equals(original)).toBe(true);
   });
 });
