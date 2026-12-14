@@ -173,24 +173,37 @@ test.describe("Merge PDF", () => {
   });
 
 
-  test("explains when a PDF cannot be opened because it is encrypted", async ({ page }) => {
+  test("explains when a real password-protected PDF cannot be merged", async ({ page }) => {
     const first = await makePdf(page, [[300, 400]]);
     const second = await makePdf(page, [[500, 700]]);
+    const encrypted = await page.evaluate(async bytes => {
+      const baseURL = "https://cdn.jsdelivr.net/npm/@jspawn/qpdf-wasm@0.0.2/";
+      const qpdfPackage = await import(baseURL + "qpdf.mjs");
+      const qpdfModule = await qpdfPackage.default({
+        locateFile: path => baseURL + path,
+        noInitialRun: true,
+        print: () => {},
+        printErr: () => {}
+      });
+      qpdfModule.FS.writeFile("/source.pdf", new Uint8Array(bytes));
+      const exitCode = qpdfModule.callMain([
+        "--encrypt", "test-password", "owner-password", "256", "--",
+        "/source.pdf", "/locked.pdf"
+      ]);
+      if (typeof exitCode === "number" && exitCode !== 0) {
+        throw new Error("Could not create the encrypted PDF fixture.");
+      }
+      const output = Array.from(qpdfModule.FS.readFile("/locked.pdf"));
+      qpdfModule.FS.unlink("/source.pdf");
+      qpdfModule.FS.unlink("/locked.pdf");
+      return output;
+    }, second);
+
     await page.locator("#pdfInput").setInputFiles([
       { name: "readable.pdf", mimeType: "application/pdf", buffer: Buffer.from(first) },
-      { name: "locked.pdf", mimeType: "application/pdf", buffer: Buffer.from(second) }
+      { name: "locked.pdf", mimeType: "application/pdf", buffer: Buffer.from(encrypted) }
     ]);
     await expect(page.locator(".pm-merge-file-card")).toHaveCount(2);
-
-    await page.evaluate(() => {
-      const originalLoad = PDFLib.PDFDocument.load;
-      let loadCount = 0;
-      PDFLib.PDFDocument.load = async function(...args) {
-        loadCount++;
-        if (loadCount === 2) throw new Error("Input document is encrypted");
-        return originalLoad.apply(this, args);
-      };
-    });
 
     page.once("dialog", async dialog => {
       expect(dialog.message()).toContain("password-protected");
