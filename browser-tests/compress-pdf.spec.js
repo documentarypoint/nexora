@@ -53,7 +53,7 @@ test.describe("Compress PDF", () => {
       await expect(page.locator("#compressPDFResult")).toContainText("Original Size:");
       await expect(page.locator("#compressPDFResult")).toContainText("Compressed Size:");
       if (mode === "target") {
-        await expect(page.locator("#compressPDFResult")).toContainText(/Target (achieved|not reached):/);
+        await expect(page.locator("#compressPDFResult")).toContainText(/Target achieved:|Minimum readable size reached:/);
       }
 
       const outputBytes = await readFile(await download.path());
@@ -82,7 +82,7 @@ test.describe("Compress PDF", () => {
       if (mode === "lossless") {
         expect(outputInfo.text).toContain("Papriva compression regression fixture");
       } else {
-        expect(await page.locator("#compressPDFResult")).toContainText("text may no longer be selectable").catch(() => {});
+        await expect(page.locator("#compressPDFResult")).toContainText("text will no longer be selectable or searchable");
       }
     });
   }
