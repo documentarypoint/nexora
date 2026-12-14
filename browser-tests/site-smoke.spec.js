@@ -4,7 +4,7 @@ test("Papriva homepage loads in Chromium", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle(/papriva/i);
   await expect(page.locator(".hero h1")).toBeVisible();
-  await expect(page.locator(".logo")).toContainText("papriva");
+  await expect(page.locator("#sidebar .logo")).toContainText("papriva");
   expect(await page.evaluate(() => window.PAPRIVA_BRAND?.name)).toBe("papriva");
 });
 
