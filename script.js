@@ -1,4 +1,4 @@
-// Reusable, accessible nexora toast notifications.
+// Reusable, accessible papriva toast notifications.
 let pmToastTimer = null;
 function showToast(message) {
     let toast = document.querySelector(".pm-toast");
@@ -157,7 +157,7 @@ async function convertImagesToPDF() {
             }
         }
 
-        pdf.save("nexora.pdf");
+        pdf.save("papriva.pdf");
 
     } catch (error) {
         console.error(error);
@@ -733,7 +733,7 @@ async function mergePDFs() {
         const link = document.createElement("a");
 
         link.href = url;
-        link.download = "nexora_Merged.pdf";
+        link.download = "papriva_Merged.pdf";
 
         document.body.appendChild(link);
         link.click();
@@ -758,7 +758,7 @@ async function mergePDFs() {
             lowerMessage.includes("password") ||
             lowerMessage.includes("encrypted")
         ) {
-            userMessage = "One of the PDFs may be password-protected. nexora cannot merge it unless it can be opened with the correct password.";
+            userMessage = "One of the PDFs may be password-protected. papriva cannot merge it unless it can be opened with the correct password.";
         } else if (
             lowerMessage.includes("memory") ||
             lowerMessage.includes("allocation") ||
@@ -982,8 +982,8 @@ async function splitPDF() {
         downloadLink.href = splitDownloadURL;
         downloadLink.download =
             mode === "extract"
-                ? "nexora_Extracted.pdf"
-                : "nexora_Remaining.pdf";
+                ? "papriva_Extracted.pdf"
+                : "papriva_Remaining.pdf";
         downloadLink.textContent = "Download PDF ↓";
 
         splitPDFResult.innerHTML = "";
@@ -1276,7 +1276,7 @@ async function compressPDF() {
 
         const downloadLink = document.createElement("a");
         downloadLink.href = compressedPDFURL;
-        downloadLink.download = "nexora_Compressed.pdf";
+        downloadLink.download = "papriva_Compressed.pdf";
         downloadLink.textContent = "Download Compressed PDF ↓";
 
         const resultTitle = document.createElement("h4");
