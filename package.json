@@ -1,10 +1,11 @@
 {
-  "name": "nexora-worker",
+  "name": "papriva-worker",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "brand:generate": "node scripts/generate-brand-assets.js"
   },
   "dependencies": {
     "acorn": "^8.15.0",
