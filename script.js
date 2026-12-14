@@ -1003,7 +1003,32 @@ const compressPDFInput = document.getElementById("compressPDFInput");
 const compressPDFInfo = document.getElementById("compressPDFInfo");
 const compressPDFResult = document.getElementById("compressPDFResult");
 const compressionLevel = document.getElementById("compressionLevel");
+const targetSizeControls = document.getElementById("targetSizeControls");
+const targetFileSize = document.getElementById("targetFileSize");
+const customTargetSizeControls = document.getElementById("customTargetSizeControls");
+const customTargetSize = document.getElementById("customTargetSize");
 const compressPDFButton = document.getElementById("compressPDFButton");
+
+compressionLevel.addEventListener("change", function() {
+    const useTarget = compressionLevel.value === "target";
+    targetSizeControls.hidden = !useTarget;
+});
+
+targetFileSize.addEventListener("change", function() {
+    customTargetSizeControls.hidden = targetFileSize.value !== "custom";
+});
+
+function getTargetSizeBytes() {
+    if (targetFileSize.value !== "custom") {
+        return Number(targetFileSize.value);
+    }
+
+    const customKB = Number(customTargetSize.value);
+    if (!Number.isFinite(customKB) || customKB < 50 || customKB > 102400) {
+        throw new Error("Enter a custom target between 50 KB and 100 MB.");
+    }
+    return Math.round(customKB * 1024);
+}
 
 function formatPDFSize(bytes) {
     if (bytes < 1024 * 1024) {
@@ -1119,7 +1144,19 @@ async function compressPDF() {
                 }
             };
 
-            const selectedSettings = settings[mode];
+            let selectedSettings = settings[mode];
+            let requestedTargetBytes = null;
+
+            if (mode === "target") {
+                requestedTargetBytes = getTargetSizeBytes();
+                const targetRatio = requestedTargetBytes / Math.max(file.size, 1);
+                // A practical first-pass estimate: lower targets reduce render
+                // resolution and JPEG quality. Output size still depends on content.
+                selectedSettings = {
+                    scale: Math.max(0.65, Math.min(1.35, Math.sqrt(targetRatio) * 1.25)),
+                    quality: Math.max(0.35, Math.min(0.84, 0.34 + targetRatio * 0.42))
+                };
+            }
 
             if (!selectedSettings) {
                 throw new Error("Invalid compression level!");
@@ -1245,6 +1282,15 @@ async function compressPDF() {
         compressedText.textContent = "Compressed Size: " + formatPDFSize(compressedSize);
 
         const savedText = document.createElement("p");
+
+        if (requestedTargetBytes !== null) {
+            const targetText = document.createElement("p");
+            const difference = compressedSize - requestedTargetBytes;
+            targetText.textContent = difference <= 0
+                ? "Target achieved: output is at or below " + formatPDFSize(requestedTargetBytes) + "."
+                : "Target not reached: output is " + formatPDFSize(difference) + " above your selected target. Try a larger target to preserve more quality.";
+            compressPDFResult.appendChild(targetText);
+        }
 
         if (savedBytes > 0) {
             savedText.textContent =
