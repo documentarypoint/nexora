@@ -1,4 +1,4 @@
-name: Nexora tests
+name: Papriva tests
 
 on:
   workflow_dispatch:
@@ -14,6 +14,7 @@ on:
     branches:
       - fix/nexora-coding-quality
       - fix/nexora-assistant-conversation-quality
+      - feat/papriva-sprint2-foundation
 
 permissions:
   contents: read
@@ -30,8 +31,15 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Check Worker JavaScript syntax
-        run: node --check api/worker.js
+      - name: Generate shared brand assets
+        run: npm run brand:generate
+      - name: Check Worker and build-script JavaScript syntax
+        run: |
+          node --check api/worker.js
+          node --check api/brand-config.js
+          node --check scripts/generate-brand-assets.js
+      - name: Build Cloudflare Worker without deploying
+        run: npx --yes wrangler@4.169.0 deploy --dry-run --outdir /tmp/papriva-worker
       - name: Run unit tests
         run: npm test
 
@@ -46,6 +54,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Generate shared brand assets
+        run: npm run brand:generate
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run website browser smoke tests
@@ -81,15 +91,9 @@ jobs:
           if (!response.ok) throw new Error(`Live API returned HTTP ${response.status}: ${data.error || data.message || raw.slice(0, 500) || "unknown error"}`);
           if (typeof data.answer !== "string" || !data.answer.trim()) throw new Error("The live model returned an empty answer.");
           const successfulValidationStates = new Set(["syntax_passed", "passed"]);
-          if (!successfulValidationStates.has(data.codeValidation)) {
-            throw new Error(`Code validation was not a full syntax pass: ${data.codeValidation}`);
-          }
-          if (/(?:\\beval|\\bnew\\s+Function|\\bFunction)\\s*\\(/.test(data.answer)) {
-            throw new Error("Generated answer contains a prohibited dynamic-code execution pattern.");
-          }
-          if (!/calculate/.test(data.answer) || !/division|zero|0/.test(data.answer)) {
-            throw new Error("Generated answer does not appear to cover the requested calculator behavior.");
-          }
+          if (!successfulValidationStates.has(data.codeValidation)) throw new Error(`Code validation was not a full syntax pass: ${data.codeValidation}`);
+          if (/(?:\\beval|\\bnew\\s+Function|\\bFunction)\\s*\\(/.test(data.answer)) throw new Error("Generated answer contains a prohibited dynamic-code execution pattern.");
+          if (!/calculate/.test(data.answer) || !/division|zero|0/.test(data.answer)) throw new Error("Generated answer does not appear to cover the requested calculator behavior.");
           console.log("LIVE AI SMOKE TEST PASSED");
           console.log("HTTP:", response.status);
           console.log("Model:", data.model);
