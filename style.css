@@ -7279,80 +7279,52 @@ body:not(.tool-page-active) .topbar-badge:hover {
 }
 
 
-/* PAPriva HERO ART DIRECTION: ELECTRIC AURA PORTAL */
- /* Homepage hero only. No HTML, JavaScript, PDF tools, or other sections changed. */
+/* PAPriva HERO ART DIRECTION: GOLDEN HOLOGRAPHIC PORTAL (J + L) */
+/* Scoped to the homepage hero only. Existing motion/keyframes and PDF tools stay intact. */
 .hero {
-  border: 1px solid rgba(189, 145, 255, .46) !important;
+  border-color: rgba(222, 177, 91, .38) !important;
   background:
-    radial-gradient(ellipse at 77% 48%, rgba(105, 49, 255, .28), transparent 31%),
-    radial-gradient(ellipse at 83% 52%, rgba(0, 224, 255, .16), transparent 38%),
-    radial-gradient(ellipse at 15% 100%, rgba(181, 39, 112, .22), transparent 43%),
-    linear-gradient(112deg, #080910 0%, #160d20 48%, #090e1b 100%) !important;
-  box-shadow: 0 24px 70px rgba(0, 0, 0, .48), inset 0 1px rgba(255,255,255,.09), 0 0 38px rgba(110,65,255,.12) !important;
-  overflow: hidden;
+    radial-gradient(ellipse at 82% 48%, rgba(197, 125, 45, .18), transparent 34%),
+    radial-gradient(ellipse at 72% 100%, rgba(111, 28, 48, .32), transparent 46%),
+    linear-gradient(115deg, #160b12 0%, #2b101b 55%, #170d14 100%) !important;
+  box-shadow: 0 20px 55px rgba(8, 2, 6, .38), inset 0 1px rgba(255, 224, 163, .08) !important;
 }
 .hero h1 span {
-  color: #e5c5ff !important;
-  text-shadow: 0 0 12px rgba(175, 108, 255, .65), 0 0 34px rgba(0, 220, 255, .22) !important;
+  color: #f0cc83 !important;
+  text-shadow: 0 0 22px rgba(222, 174, 89, .18) !important;
 }
 .hero-badge {
-  border-color: rgba(177, 139, 255, .55) !important;
-  background: linear-gradient(100deg, rgba(122, 63, 255, .18), rgba(0, 214, 255, .08)) !important;
-  color: #e5d7ff !important;
-  box-shadow: 0 0 22px rgba(135, 87, 255, .12), inset 0 0 14px rgba(255,255,255,.035);
+  border-color: rgba(224, 184, 111, .38) !important;
+  background: rgba(172, 112, 48, .12) !important;
+  color: #f0d6a3 !important;
 }
 .hero-button {
-  border: 1px solid rgba(255, 255, 255, .52) !important;
-  background: linear-gradient(110deg, #f6d5ff 0%, #b89aff 43%, #65eaff 100%) !important;
-  color: #100d20 !important;
-  box-shadow: 0 8px 28px rgba(125, 82, 255, .34), 0 0 25px rgba(0, 220, 255, .18) !important;
+  border-color: rgba(255, 226, 164, .58) !important;
+  background: linear-gradient(135deg, #f0d59a, #bd873d) !important;
+  color: #24140c !important;
+  box-shadow: 0 8px 25px rgba(187, 130, 53, .22) !important;
 }
-.hero-button span { color: #100d20 !important; }
+.hero-button span { color: #24140c !important; }
 .hero::before {
-  background: conic-gradient(from 0deg, transparent 0 58%, rgba(0, 220, 255, .18) 68%, rgba(190, 112, 255, .22) 76%, transparent 88% 100%) !important;
-  animation: pdfmaster-electric-sweep 18s linear infinite !important;
-  opacity: .9;
+  background: conic-gradient(from 0deg, transparent 0 64%, rgba(255, 207, 120, .13) 73%, transparent 84% 100%) !important;
+  animation: pdfmaster-aura-turn 24s linear infinite !important;
 }
 .hero-glow {
   display: block !important;
-  background: rgba(121, 73, 255, .34) !important;
-  box-shadow: 0 0 45px rgba(139, 82, 255, .55), 0 0 95px rgba(0, 214, 255, .26), 0 0 145px rgba(255, 49, 174, .18) !important;
-  animation: pdfmaster-electric-breathe 4.8s ease-in-out infinite !important;
+  background: rgba(222, 166, 76, .25) !important;
+  box-shadow: 0 0 75px rgba(232, 177, 85, .25), 0 0 130px rgba(111, 28, 48, .22) !important;
+  animation: pdfmaster-glow-breathe 5.5s ease-in-out infinite !important;
 }
 .hero-decoration {
   position: relative;
   isolation: isolate;
-}
-.hero-decoration::before,
-.hero-decoration::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  border-radius: 50%;
-}
-.hero-decoration::before {
-  inset: 5% -7%;
-  z-index: -1;
-  background:
-    radial-gradient(ellipse at 50% 50%, rgba(103, 54, 255, .24), transparent 43%),
-    radial-gradient(ellipse at 56% 45%, rgba(0, 225, 255, .16), transparent 58%),
-    radial-gradient(ellipse at 40% 60%, rgba(255, 47, 181, .12), transparent 64%);
-  filter: blur(17px);
-  animation: pdfmaster-aura-bloom 6s ease-in-out infinite;
-}
-.hero-decoration::after {
-  inset: 9% 1%;
-  z-index: 0;
-  border: 1px solid rgba(116, 222, 255, .22);
-  box-shadow: 0 0 28px rgba(80, 170, 255, .13), inset 0 0 25px rgba(153, 85, 255, .10);
-  transform: rotate(-16deg) scaleX(1.13);
-  animation: pdfmaster-aura-orbit 16s linear infinite;
 }
 .paper-orbit {
   display: grid !important;
   z-index: 1;
   overflow: visible;
 }
+/* The portal is built from CSS rings, so no new image or markup is required. */
 .paper-orbit::before,
 .paper-orbit::after {
   content: "";
@@ -7364,114 +7336,78 @@ body:not(.tool-page-active) .topbar-badge:hover {
   transform: translate(-50%, -50%);
 }
 .paper-orbit::before {
-  width: 230px;
-  height: 230px;
-  border: 2px solid rgba(180, 151, 255, .82);
-  background:
-    radial-gradient(circle, rgba(0, 225, 255, .20) 0%, rgba(117, 55, 255, .19) 29%, rgba(12, 10, 28, .16) 55%, transparent 72%);
-  box-shadow:
-    0 0 12px rgba(199, 165, 255, .88),
-    0 0 34px rgba(119, 74, 255, .62),
-    0 0 72px rgba(0, 218, 255, .28),
-    0 0 105px rgba(255, 47, 181, .18),
-    inset 0 0 34px rgba(0, 218, 255, .20);
-  animation: pdfmaster-core-pulse 4.2s ease-in-out infinite;
+  width: 226px;
+  height: 226px;
+  border: 2px solid rgba(244, 202, 125, .78);
+  background: radial-gradient(circle, rgba(210, 151, 73, .13) 0%, rgba(95, 25, 43, .10) 48%, transparent 70%);
+  box-shadow: 0 0 12px rgba(255, 218, 151, .52), 0 0 34px rgba(209, 151, 73, .34), inset 0 0 28px rgba(225, 169, 87, .18);
+  animation: pdfmaster-portal-pulse 5.8s ease-in-out infinite;
 }
 .paper-orbit::after {
-  width: 268px;
-  height: 268px;
-  border: 2px solid transparent;
-  background: conic-gradient(from 20deg, transparent 0 10%, rgba(0, 228, 255, .95) 14%, transparent 19% 39%, rgba(198, 139, 255, .95) 44%, transparent 50% 73%, rgba(255, 86, 199, .85) 78%, transparent 84% 100%);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
-  filter: drop-shadow(0 0 7px rgba(115, 207, 255, .75));
-  animation: pdfmaster-electric-ring 10s linear infinite;
+  width: 196px;
+  height: 196px;
+  border: 1px solid rgba(255, 225, 168, .34);
+  box-shadow: 0 0 22px rgba(223, 172, 93, .18), inset 0 0 20px rgba(223, 172, 93, .10);
+  animation: pdfmaster-portal-orbit 22s linear infinite;
 }
 .orbit-ring {
   z-index: 1;
-  border-color: rgba(114, 226, 255, .86) !important;
-  box-shadow: 0 0 13px rgba(0, 221, 255, .48), inset 0 0 18px rgba(147, 102, 255, .25) !important;
+  border-color: rgba(255, 218, 151, .78) !important;
+  box-shadow: 0 0 18px rgba(246, 194, 107, .28), inset 0 0 18px rgba(224, 167, 83, .16) !important;
 }
 .orbit-ring-two {
-  border-color: rgba(216, 145, 255, .86) !important;
-  box-shadow: 0 0 15px rgba(177, 99, 255, .40), inset 0 0 16px rgba(255, 76, 193, .18) !important;
+  border-color: rgba(190, 133, 73, .82) !important;
 }
 .paper-sheet {
   z-index: 2;
-  border-color: rgba(173, 223, 255, .76) !important;
+  border-color: rgba(255, 225, 174, .72) !important;
   background:
-    linear-gradient(135deg, rgba(229, 241, 255, .25), rgba(109, 75, 194, .18)),
-    repeating-linear-gradient(to bottom, transparent 0 15px, rgba(160, 222, 255, .25) 16px 17px) !important;
-  box-shadow: 0 14px 38px rgba(0, 0, 0, .34), 0 0 25px rgba(76, 190, 255, .22), inset 0 0 22px rgba(210, 197, 255, .13) !important;
-  backdrop-filter: blur(10px);
+    linear-gradient(135deg, rgba(255, 249, 232, .23), rgba(179, 121, 67, .10)),
+    repeating-linear-gradient(to bottom, transparent 0 15px, rgba(255, 225, 174, .20) 16px 17px) !important;
+  box-shadow: 0 14px 38px rgba(8, 2, 6, .30), 0 0 24px rgba(218, 163, 83, .18), inset 0 0 22px rgba(255, 241, 210, .10) !important;
+  backdrop-filter: blur(9px);
 }
-.paper-sheet-front {
-  border-color: rgba(205, 171, 255, .95) !important;
-  box-shadow: 0 12px 38px rgba(0,0,0,.32), 0 0 24px rgba(165, 105, 255, .30), inset 0 0 18px rgba(255,255,255,.12) !important;
-}
+.paper-sheet-front { border-color: rgba(255, 205, 121, .9) !important; }
 .orbit-particle {
   display: block !important;
-  background: #a9f5ff !important;
-  box-shadow: 0 0 8px 3px rgba(0, 226, 255, .88), 0 0 22px 7px rgba(0, 160, 255, .30) !important;
+  background: #ffe7b2 !important;
+  box-shadow: 0 0 14px 4px rgba(255, 211, 126, .76) !important;
 }
 .orbit-particle-two {
-  background: #f2c0ff !important;
-  box-shadow: 0 0 8px 3px rgba(207, 130, 255, .88), 0 0 22px 7px rgba(255, 63, 193, .28) !important;
+  background: #d9a65d !important;
+  box-shadow: 0 0 14px 4px rgba(211, 151, 72, .68) !important;
 }
 .hero-document {
   z-index: 3 !important;
-  border: 1px solid rgba(181, 220, 255, .84) !important;
-  background: linear-gradient(145deg, rgba(42, 28, 79, .96), rgba(10, 13, 31, .98)) !important;
-  box-shadow: 0 20px 55px rgba(0,0,0,.48), 0 0 30px rgba(105, 90, 255, .42), 0 0 56px rgba(0, 214, 255, .16), inset 0 1px rgba(255,255,255,.24) !important;
+  border-color: rgba(255, 221, 163, .82) !important;
+  background: linear-gradient(145deg, rgba(91, 39, 48, .94), rgba(34, 13, 22, .97)) !important;
+  box-shadow: 0 20px 55px rgba(0, 0, 0, .44), 0 0 34px rgba(222, 166, 76, .28), inset 0 1px rgba(255, 241, 211, .20) !important;
 }
 .document-icon {
-  background: linear-gradient(135deg, #c8f8ff, #a98aff 58%, #ff9ce6) !important;
-  color: #17112c !important;
-  box-shadow: 0 0 18px rgba(0, 221, 255, .26);
+  background: linear-gradient(135deg, #f3d99f, #b77b36) !important;
+  color: #2b1720 !important;
 }
-.document-line { background: rgba(190, 218, 255, .78) !important; }
-@keyframes pdfmaster-electric-sweep {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+.document-line { background: rgba(255, 225, 174, .72) !important; }
+.tool-card:hover,
+.stat-card:hover {
+  border-color: rgba(220, 174, 99, .38);
+  box-shadow: 0 16px 42px rgba(100, 28, 46, .10), 0 0 24px rgba(201, 147, 69, .08);
 }
-@keyframes pdfmaster-electric-breathe {
-  0%, 100% { opacity: .62; transform: scale(.94); }
-  50% { opacity: 1; transform: scale(1.07); }
+@keyframes pdfmaster-portal-pulse {
+  0%, 100% { opacity: .72; transform: translate(-50%, -50%) scale(.96); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.035); }
 }
-@keyframes pdfmaster-aura-bloom {
-  0%, 100% { opacity: .58; transform: scale(.94); }
-  50% { opacity: 1; transform: scale(1.07); }
-}
-@keyframes pdfmaster-aura-orbit {
-  from { transform: rotate(-16deg) scaleX(1.13); }
-  to { transform: rotate(344deg) scaleX(1.13); }
-}
-@keyframes pdfmaster-core-pulse {
-  0%, 100% { opacity: .78; transform: translate(-50%, -50%) scale(.96); }
-  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.045); }
-}
-@keyframes pdfmaster-electric-ring {
+@keyframes pdfmaster-portal-orbit {
   from { transform: translate(-50%, -50%) rotate(0deg); }
   to { transform: translate(-50%, -50%) rotate(360deg); }
 }
-/* Keep the energy composition balanced on phones and respect reduced-motion. */
+
+/* Re-enable the complete portal composition on small screens; honor reduced-motion. */
 @media (max-width: 650px) {
-  .hero {
-    background:
-      radial-gradient(ellipse at 78% 52%, rgba(106, 54, 255, .23), transparent 38%),
-      radial-gradient(ellipse at 82% 55%, rgba(0, 220, 255, .13), transparent 48%),
-      linear-gradient(145deg, #090a13, #180e22 62%, #0a101d) !important;
-  }
   .hero-decoration::before {
-    inset: 8% -4%;
-    background:
-      radial-gradient(circle at 50% 50%, rgba(109, 65, 255, .28), transparent 58%),
-      radial-gradient(circle at 55% 45%, rgba(0, 220, 255, .16), transparent 70%) !important;
+    background: radial-gradient(circle, rgba(220, 164, 76, .22), transparent 68%) !important;
     border: 0 !important;
     box-shadow: none !important;
-  }
-  .hero-decoration::after {
-    inset: 13% 0;
   }
   .paper-orbit {
     display: grid !important;
@@ -7480,18 +7416,18 @@ body:not(.tool-page-active) .topbar-badge:hover {
   }
   .hero-glow { display: block !important; }
   .hero-document {
-    border-color: rgba(181, 220, 255, .84) !important;
-    background: linear-gradient(145deg, rgba(42, 28, 79, .97), rgba(10, 13, 31, .99)) !important;
-    box-shadow: 0 14px 34px rgba(0,0,0,.44), 0 0 28px rgba(105,90,255,.34), 0 0 42px rgba(0,214,255,.14) !important;
+    border-color: rgba(255, 221, 163, .82) !important;
+    background: linear-gradient(145deg, rgba(91, 39, 48, .96), rgba(34, 13, 22, .98)) !important;
+    box-shadow: 0 14px 34px rgba(0,0,0,.40), 0 0 28px rgba(222,166,76,.24), inset 0 1px rgba(255,241,211,.18) !important;
   }
   .hero-document::before {
-    border-color: rgba(181, 220, 255, .66) !important;
-    background: linear-gradient(90deg, #9f8aff, #59dff5) !important;
+    border-color: rgba(255, 221, 163, .66) !important;
+    background: linear-gradient(90deg, #c99a58, #71402e) !important;
   }
   .hero-document::after {
-    border-color: rgba(190, 155, 255, .62) !important;
-    background: rgba(20, 15, 43, .96) !important;
-    color: #d8c9ff !important;
+    border-color: rgba(234, 194, 111, .52) !important;
+    background: rgba(43, 18, 27, .94) !important;
+    color: #f0d69c !important;
   }
   .orbit-ring-one { animation: pdfmaster-orbit-one 20s linear infinite !important; }
   .orbit-ring-two { animation: pdfmaster-orbit-two 25s linear infinite !important; }
@@ -7502,10 +7438,6 @@ body:not(.tool-page-active) .topbar-badge:hover {
   .hero-document { animation: pdfmaster-mobile-folder-float 6s ease-in-out infinite !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero::before,
-  .hero-glow,
-  .hero-decoration::before,
-  .hero-decoration::after,
   .paper-orbit::before,
   .paper-orbit::after {
     animation: none !important;
