@@ -1282,14 +1282,14 @@ async function compressPDF() {
         compressedText.textContent = "Compressed Size: " + formatPDFSize(compressedSize);
 
         const savedText = document.createElement("p");
+        let targetText = null;
 
         if (requestedTargetBytes !== null) {
-            const targetText = document.createElement("p");
+            targetText = document.createElement("p");
             const difference = compressedSize - requestedTargetBytes;
             targetText.textContent = difference <= 0
                 ? "Target achieved: output is at or below " + formatPDFSize(requestedTargetBytes) + "."
                 : "Target not reached: output is " + formatPDFSize(difference) + " above your selected target. Try a larger target to preserve more quality.";
-            compressPDFResult.appendChild(targetText);
         }
 
         if (savedBytes > 0) {
@@ -1306,6 +1306,7 @@ async function compressPDF() {
         compressPDFResult.appendChild(originalText);
         compressPDFResult.appendChild(compressedText);
         compressPDFResult.appendChild(savedText);
+        if (targetText) compressPDFResult.appendChild(targetText);
         compressPDFResult.appendChild(downloadLink);
 
     } catch (error) {
