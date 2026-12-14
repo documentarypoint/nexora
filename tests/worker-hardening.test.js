@@ -6,7 +6,7 @@ const origin = "https://documentarypoint.github.io";
 function request(path, body) {
   return new Request("https://nexora.example" + path, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Origin: origin },
+    headers: { "Content-Type": "application/json", Origin: origin, "CF-Connecting-IP": "198.51.100.23" },
     body: JSON.stringify(body)
   });
 }
