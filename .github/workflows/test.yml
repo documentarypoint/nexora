@@ -11,7 +11,9 @@ on:
   pull_request:
     branches: [PDFmaster-UPGRADE]
   push:
-    branches: [fix/nexora-coding-quality]
+    branches:
+      - fix/nexora-coding-quality
+      - fix/nexora-assistant-conversation-quality
 
 permissions:
   contents: read
@@ -82,7 +84,7 @@ jobs:
           if (!successfulValidationStates.has(data.codeValidation)) {
             throw new Error(`Code validation was not a full syntax pass: ${data.codeValidation}`);
           }
-          if (/(?:\beval|\bnew\s+Function|\bFunction)\s*\(/.test(data.answer)) {
+          if (/(?:\\beval|\\bnew\\s+Function|\\bFunction)\\s*\\(/.test(data.answer)) {
             throw new Error("Generated answer contains a prohibited dynamic-code execution pattern.");
           }
           if (!/calculate/.test(data.answer) || !/division|zero|0/.test(data.answer)) {
