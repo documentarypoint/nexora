@@ -7348,7 +7348,7 @@ body:not(.tool-page-active) .topbar-badge:hover {
   height: 196px;
   border: 1px solid rgba(255, 225, 168, .34);
   box-shadow: 0 0 22px rgba(223, 172, 93, .18), inset 0 0 20px rgba(223, 172, 93, .10);
-  animation: pdfmaster-orbit-two 22s linear infinite;
+  animation: pdfmaster-portal-orbit 22s linear infinite;
 }
 .orbit-ring {
   z-index: 1;
@@ -7397,6 +7397,10 @@ body:not(.tool-page-active) .topbar-badge:hover {
   0%, 100% { opacity: .72; transform: translate(-50%, -50%) scale(.96); }
   50% { opacity: 1; transform: translate(-50%, -50%) scale(1.035); }
 }
+@keyframes pdfmaster-portal-orbit {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
 
 /* Re-enable the complete portal composition on small screens; honor reduced-motion. */
 @media (max-width: 650px) {
@@ -7425,14 +7429,13 @@ body:not(.tool-page-active) .topbar-badge:hover {
     background: rgba(43, 18, 27, .94) !important;
     color: #f0d69c !important;
   }
-  .orbit-ring {
-    animation-duration: 20s !important;
-  }
-  .orbit-ring-two {
-    animation-duration: 25s !important;
-  }
-  .paper-sheet-back { animation-duration: 8s !important; }
-  .paper-sheet-front { animation-duration: 7s !important; }
+  .orbit-ring-one { animation: pdfmaster-orbit-one 20s linear infinite !important; }
+  .orbit-ring-two { animation: pdfmaster-orbit-two 25s linear infinite !important; }
+  .paper-sheet-back { animation: pdfmaster-sheet-back 8s ease-in-out infinite !important; }
+  .paper-sheet-front { animation: pdfmaster-sheet-front 7s ease-in-out infinite !important; }
+  .orbit-particle-one { animation: pdfmaster-particle-float 7s ease-in-out infinite !important; }
+  .orbit-particle-two { animation: pdfmaster-particle-float 9s ease-in-out -2s infinite !important; }
+  .hero-document { animation: pdfmaster-mobile-folder-float 6s ease-in-out infinite !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .paper-orbit::before,
