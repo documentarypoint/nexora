@@ -1115,6 +1115,7 @@ async function compressPDF() {
     let pdfDocument = null;
     let sourceStructure = null;
     let targetWarning = "";
+    let targetStatus = "";
 
     async function buildVisualPDF(documentRef, settings) {
         const outputPDF = await PDFLib.PDFDocument.create();
@@ -1148,11 +1149,10 @@ async function compressPDF() {
                 outputPage.setMediaBox(mediaBox.x, mediaBox.y, mediaBox.width, mediaBox.height);
 
                 outputPage.drawImage(image, {
-                    x: mediaBox.x, y: mediaBox.y, width: size.width, height: size.height
+                    x: crop.x, y: crop.y, width: crop.width, height: crop.height
                 });
                 outputPage.setRotation(PDFLib.degrees(rotation.angle));
 
-                const crop = sourcePDFPage.getCropBox();
                 outputPage.setCropBox(crop.x, crop.y, crop.width, crop.height);
                 pages.push(outputPage);
             } finally {
@@ -1201,7 +1201,10 @@ async function compressPDF() {
 
                 for (let index = 0; index < candidates.length; index++) {
                     outputBlob = await buildVisualPDF(pdfDocument, candidates[index]);
-                    if (outputBlob.size <= requestedTargetBytes) break;
+                    if (outputBlob.size <= requestedTargetBytes) {
+                        targetStatus = "Target achieved: output is at or below " + formatPDFSize(requestedTargetBytes) + ".";
+                        break;
+                    }
                     if (index === candidates.length - 1) {
                         targetWarning = "Minimum readable size reached: " + formatPDFSize(outputBlob.size) +
                             " (further compression would blur text).";
@@ -1246,6 +1249,12 @@ async function compressPDF() {
             rasterNotice.setAttribute("role", "note");
             rasterNotice.textContent = "Visual compression rasterizes each page; text will no longer be selectable or searchable.";
             compressPDFResult.appendChild(rasterNotice);
+        }
+        if (targetStatus) {
+            const status = document.createElement("p");
+            status.setAttribute("role", "status");
+            status.textContent = targetStatus;
+            compressPDFResult.appendChild(status);
         }
         if (targetWarning) {
             const warning = document.createElement("p");
