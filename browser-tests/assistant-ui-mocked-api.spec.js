@@ -26,7 +26,7 @@ test("Assistant UI sends coding prompts and safely renders a mocked AI answer", 
   });
 
   await page.goto("/");
-  await page.getByRole("button", { name: "Open nexora Assistant" }).click();
+  await page.getByRole("button", { name: "Open papriva Assistant" }).click();
 
   const assistantPanel = page.locator("#pmAssistantPanel");
   await expect(assistantPanel).toHaveClass(/is-open/);

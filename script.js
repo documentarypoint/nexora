@@ -1,4 +1,4 @@
-// Reusable, accessible nexora toast notifications.
+// Reusable, accessible papriva toast notifications.
 let pmToastTimer = null;
 function showToast(message) {
     let toast = document.querySelector(".pm-toast");
@@ -157,7 +157,7 @@ async function convertImagesToPDF() {
             }
         }
 
-        pdf.save("nexora.pdf");
+        pdf.save("papriva.pdf");
 
     } catch (error) {
         console.error(error);
@@ -564,6 +564,7 @@ function displayPDFs() {
 function clearPDFs() {
     selectedPDFs.length = 0;
     mergePageRotations.clear();
+    mergePageOrders.clear();
     pdfInput.value = "";
     displayPDFs();
     renderMergePreviews();
@@ -622,17 +623,23 @@ async function mergePDFs() {
                 throw new Error("The file '" + file.name + "' does not contain any pages.");
             }
 
-            const copiedPages = await mergedPDF.copyPages(
-                pdf,
-                pdf.getPageIndices()
-            );
-
-            if (copiedPages.length !== sourcePages.length) {
-                throw new Error("Not all pages could be copied from '" + file.name + "'.");
+            const pageOrder = getMergePageOrder(file, sourcePages.length);
+            if (!pageOrder.length) {
+                throw new Error("The file '" + file.name + "' has no pages selected for merging.");
             }
 
-            const pageOrder = getMergePageOrder(file, sourcePages.length);
-            pageOrder.forEach(function(originalPageNumber) {
+            // Copy only pages the user kept, in the requested order.
+            // This avoids allocating duplicate objects for deleted pages.
+            const copiedPages = await mergedPDF.copyPages(
+                pdf,
+                pageOrder.map(function(pageNumber) { return pageNumber - 1; })
+            );
+
+            if (copiedPages.length !== pageOrder.length) {
+                throw new Error("Not all selected pages could be copied from '" + file.name + "'.");
+            }
+
+            pageOrder.forEach(function(originalPageNumber, copiedPageIndex) {
                 const index = originalPageNumber - 1;
                 const sourcePage = sourcePages[index];
                 const mediaBox = sourcePage.getMediaBox();
@@ -657,10 +664,10 @@ async function mergePDFs() {
 
                 const correction = getMergePageRotation(file, originalPageNumber);
                 if (correction) {
-                    const current = normalizeRotation(copiedPages[index].getRotation().angle);
-                    copiedPages[index].setRotation(PDFLib.degrees(normalizeRotation(current + correction)));
+                    const current = normalizeRotation(copiedPages[copiedPageIndex].getRotation().angle);
+                    copiedPages[copiedPageIndex].setRotation(PDFLib.degrees(normalizeRotation(current + correction)));
                 }
-                mergedPDF.addPage(copiedPages[index]);
+                mergedPDF.addPage(copiedPages[copiedPageIndex]);
             });
         }
 
@@ -726,7 +733,7 @@ async function mergePDFs() {
         const link = document.createElement("a");
 
         link.href = url;
-        link.download = "nexora_Merged.pdf";
+        link.download = "papriva_Merged.pdf";
 
         document.body.appendChild(link);
         link.click();
@@ -751,7 +758,7 @@ async function mergePDFs() {
             lowerMessage.includes("password") ||
             lowerMessage.includes("encrypted")
         ) {
-            userMessage = "One of the PDFs may be password-protected. nexora cannot merge it unless it can be opened with the correct password.";
+            userMessage = "One of the PDFs may be password-protected. papriva cannot merge it unless it can be opened with the correct password.";
         } else if (
             lowerMessage.includes("memory") ||
             lowerMessage.includes("allocation") ||
@@ -975,8 +982,8 @@ async function splitPDF() {
         downloadLink.href = splitDownloadURL;
         downloadLink.download =
             mode === "extract"
-                ? "nexora_Extracted.pdf"
-                : "nexora_Remaining.pdf";
+                ? "papriva_Extracted.pdf"
+                : "papriva_Remaining.pdf";
         downloadLink.textContent = "Download PDF ↓";
 
         splitPDFResult.innerHTML = "";
@@ -1003,7 +1010,32 @@ const compressPDFInput = document.getElementById("compressPDFInput");
 const compressPDFInfo = document.getElementById("compressPDFInfo");
 const compressPDFResult = document.getElementById("compressPDFResult");
 const compressionLevel = document.getElementById("compressionLevel");
+const targetSizeControls = document.getElementById("targetSizeControls");
+const targetFileSize = document.getElementById("targetFileSize");
+const customTargetSizeControls = document.getElementById("customTargetSizeControls");
+const customTargetSize = document.getElementById("customTargetSize");
 const compressPDFButton = document.getElementById("compressPDFButton");
+
+compressionLevel.addEventListener("change", function() {
+    const useTarget = compressionLevel.value === "target";
+    targetSizeControls.hidden = !useTarget;
+});
+
+targetFileSize.addEventListener("change", function() {
+    customTargetSizeControls.hidden = targetFileSize.value !== "custom";
+});
+
+function getTargetSizeBytes() {
+    if (targetFileSize.value !== "custom") {
+        return Number(targetFileSize.value);
+    }
+
+    const customKB = Number(customTargetSize.value);
+    if (!Number.isFinite(customKB) || customKB < 50 || customKB > 102400) {
+        throw new Error("Enter a custom target between 50 KB and 100 MB.");
+    }
+    return Math.round(customKB * 1024);
+}
 
 function formatPDFSize(bytes) {
     if (bytes < 1024 * 1024) {
@@ -1082,6 +1114,9 @@ async function compressPDF() {
     compressPDFResult.textContent = "Please wait. Processing your PDF...";
 
     let pdfDocument = null;
+    // Keep the optional target available to the result-rendering section
+    // for every compression mode, not only the rasterized modes.
+    let requestedTargetBytes = null;
 
     try {
         let outputBlob;
@@ -1119,7 +1154,18 @@ async function compressPDF() {
                 }
             };
 
-            const selectedSettings = settings[mode];
+            let selectedSettings = settings[mode];
+
+            if (mode === "target") {
+                requestedTargetBytes = getTargetSizeBytes();
+                const targetRatio = requestedTargetBytes / Math.max(file.size, 1);
+                // A practical first-pass estimate: lower targets reduce render
+                // resolution and JPEG quality. Output size still depends on content.
+                selectedSettings = {
+                    scale: Math.max(0.65, Math.min(1.35, Math.sqrt(targetRatio) * 1.25)),
+                    quality: Math.max(0.35, Math.min(0.84, 0.34 + targetRatio * 0.42))
+                };
+            }
 
             if (!selectedSettings) {
                 throw new Error("Invalid compression level!");
@@ -1232,7 +1278,7 @@ async function compressPDF() {
 
         const downloadLink = document.createElement("a");
         downloadLink.href = compressedPDFURL;
-        downloadLink.download = "nexora_Compressed.pdf";
+        downloadLink.download = "papriva_Compressed.pdf";
         downloadLink.textContent = "Download Compressed PDF ↓";
 
         const resultTitle = document.createElement("h4");
@@ -1245,6 +1291,15 @@ async function compressPDF() {
         compressedText.textContent = "Compressed Size: " + formatPDFSize(compressedSize);
 
         const savedText = document.createElement("p");
+        let targetText = null;
+
+        if (requestedTargetBytes !== null) {
+            targetText = document.createElement("p");
+            const difference = compressedSize - requestedTargetBytes;
+            targetText.textContent = difference <= 0
+                ? "Target achieved: output is at or below " + formatPDFSize(requestedTargetBytes) + "."
+                : "Target not reached: output is " + formatPDFSize(difference) + " above your selected target. Try a larger target to preserve more quality.";
+        }
 
         if (savedBytes > 0) {
             savedText.textContent =
@@ -1260,6 +1315,7 @@ async function compressPDF() {
         compressPDFResult.appendChild(originalText);
         compressPDFResult.appendChild(compressedText);
         compressPDFResult.appendChild(savedText);
+        if (targetText) compressPDFResult.appendChild(targetText);
         compressPDFResult.appendChild(downloadLink);
 
     } catch (error) {

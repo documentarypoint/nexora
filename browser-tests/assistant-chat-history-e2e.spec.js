@@ -18,7 +18,7 @@ test("Assistant keeps multi-turn context and restores a saved conversation after
   });
 
   await page.goto("/");
-  await page.getByRole("button", { name: "Open nexora Assistant" }).click();
+  await page.getByRole("button", { name: "Open papriva Assistant" }).click();
 
   const input = page.getByRole("textbox", { name: "Type your question" });
   const send = page.getByRole("button", { name: "Send message" });
@@ -37,7 +37,7 @@ test("Assistant keeps multi-turn context and restores a saved conversation after
   expect(requests[1].messages).toContainEqual({ role: "user", content: secondPrompt });
 
   await page.reload();
-  await page.getByRole("button", { name: "Open nexora Assistant" }).click();
+  await page.getByRole("button", { name: "Open papriva Assistant" }).click();
   const savedChat = page.locator(".pm-chat-open").filter({ hasText: firstPrompt });
   await expect(savedChat).toBeVisible();
   await savedChat.click();

@@ -1,9 +1,11 @@
 import { test, expect } from "@playwright/test";
 
-test("Nexora homepage loads in Chromium", async ({ page }) => {
+test("Papriva homepage loads in Chromium", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle(/nexora/i);
-  await expect(page.getByRole("heading", { name: /Free Online PDF Tools/i })).toBeVisible();
+  await expect(page).toHaveTitle(/papriva/i);
+  await expect(page.locator(".hero h1")).toBeVisible();
+  await expect(page.locator("#sidebar .logo")).toContainText("papriva");
+  expect(await page.evaluate(() => window.PAPRIVA_BRAND?.name)).toBe("papriva");
 });
 
 test("tool search filters the tools list", async ({ page }) => {

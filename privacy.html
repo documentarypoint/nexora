@@ -5,11 +5,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
 
-    <title>nexora Privacy Policy - Data & File Privacy</title>
+    <title>papriva Privacy Policy - Data & File Privacy</title>
 
     <meta name="description"
-        content="Read the nexora Privacy Policy to learn how PDF and image files are processed, what information may be collected, and how third-party services are used.">
+        content="Read the papriva Privacy Policy to learn how PDF and image files are processed, what information may be collected, and how third-party services are used.">
 
     <meta name="robots" content="index, follow">
 
@@ -17,12 +18,12 @@
         href="https://documentarypoint.github.io/nexora/privacy.html">
 
     <meta property="og:type" content="website">
-    <meta property="og:title" content="nexora Privacy Policy">
+    <meta property="og:title" content="papriva Privacy Policy">
     <meta property="og:description"
-        content="Learn how nexora handles file processing, privacy, data security, and third-party services.">
+        content="Learn how papriva handles file processing, privacy, data security, and third-party services.">
     <meta property="og:url"
         content="https://documentarypoint.github.io/nexora/privacy.html">
-    <meta property="og:site_name" content="nexora">
+    <meta property="og:site_name" content="papriva">
 
     <link rel="stylesheet" href="style.css">
 
@@ -291,6 +292,56 @@
         .privacy-footer .copyright {
             color: #8298B5 !important;
         }
+
+
+        .contact-card, .privacy-card, .terms-card, .disclaimer-card {
+            background: linear-gradient(145deg, #241019, #170b11) !important;
+            border: 1px solid rgba(212,175,55,.20) !important;
+            color: #e8ddca !important;
+            box-shadow: 0 12px 30px rgba(0,0,0,.20) !important;
+        }
+        .contact-hero, .privacy-hero, .terms-hero, .disclaimer-hero {
+            background: radial-gradient(circle at 85% 15%, rgba(212,175,55,.10), transparent 42%), #160b11 !important;
+            border-color: rgba(212,175,55,.22) !important;
+        }
+        .contact-label, .privacy-label, .terms-label, .disclaimer-label {
+            color: #e8bd75 !important;
+        }
+        .contact-note {
+            background: rgba(212,175,55,.07) !important;
+            border-color: rgba(212,175,55,.25) !important;
+            color: #e8ddca !important;
+        }
+        /* Papriva burgundy-and-antique-gold legal-page theme */
+        body {
+            background: radial-gradient(circle at 85% 8%, rgba(212,175,55,.08), transparent 34%), #10080d !important;
+            color: #f5ead5 !important;
+        }
+        h1, h2, h3, h4 { color: #e8bd75 !important; }
+        a { color: #d4af37 !important; }
+        a:hover { color: #f0d99a !important; }
+        .contact-footer, .privacy-footer, .terms-footer, .disclaimer-footer {
+            background: #10080d !important;
+            border-top: 1px solid rgba(212,175,55,.22) !important;
+        }
+        .contact-footer .logo, .privacy-footer .logo, .terms-footer .logo, .disclaimer-footer .logo {
+            color: #e8bd75 !important;
+        }
+        .contact-footer .logo span, .privacy-footer .logo span, .terms-footer .logo span, .disclaimer-footer .logo span {
+            color: #e8bd75 !important;
+        }
+        .contact-footer > p, .privacy-footer > p, .terms-footer > p, .disclaimer-footer > p {
+            color: #c8b89d !important;
+        }
+        .contact-footer .footer-links a, .privacy-footer .footer-links a, .terms-footer .footer-links a, .disclaimer-footer .footer-links a {
+            color: #d8c9b3 !important;
+        }
+        .contact-footer .footer-links a:hover, .privacy-footer .footer-links a:hover, .terms-footer .footer-links a:hover, .disclaimer-footer .footer-links a:hover {
+            color: #e8bd75 !important;
+        }
+        .contact-footer .copyright, .privacy-footer .copyright, .terms-footer .copyright, .disclaimer-footer .copyright {
+            color: #9f8c72 !important;
+        }
 </style>
 </head>
 
@@ -299,7 +350,7 @@
     <main class="privacy-page">
 
         <a href="index.html" class="privacy-back">
-            ← Back to nexora
+            ← Back to papriva
         </a>
 
         <section class="privacy-hero">
@@ -311,7 +362,7 @@
             <p>
                 Transparency matters to us. This policy explains
                 how information may be handled when you use
-                nexora and its PDF and image tools.
+                papriva and its PDF and image tools.
             </p>
 
             <span class="privacy-date">
@@ -325,17 +376,25 @@
             <h2>01. File Processing</h2>
 
             <p>
-                Based on a review of the current website code,
-                the PDF and image tools appear to process selected
-                files within your browser.
+                The PDF conversion, merging, splitting, compression,
+                and image-compression tools are designed to process
+                selected files locally in your browser.
             </p>
 
             <p>
-                We did not find direct file-upload requests to a
-                nexora server in the current JavaScript code.
-                However, this is not a guarantee of complete privacy
-                or a substitute for a technical network audit.
+                AI features work differently: chat prompts are sent
+                to our Cloudflare Worker and Cloudflare Workers AI.
+                Image generation or editing may send your prompt and
+                selected source image to those services. The document
+                assistance endpoint accepts extracted text only; it
+                does not accept raw PDF files.
             </p>
+
+            <p>
+                We do not intentionally store your original PDF files
+                on our application server. Do not submit confidential
+                or sensitive information to AI features.
+            </p>        </p>
 
             <p>
                 Please avoid using the website with highly
@@ -349,7 +408,7 @@
             <h2>02. Third-Party Services</h2>
 
             <p>
-                nexora currently loads certain software libraries
+                papriva currently loads certain software libraries
                 from third-party content delivery networks (CDNs).
                 These services may receive standard connection
                 information, such as your IP address and browser
@@ -357,8 +416,16 @@
             </p>
 
             <p>
-                Their privacy practices are governed by their
-                respective policies.
+                Cloudflare may process request metadata, including
+                your IP address, to deliver the AI service and apply
+                abuse-prevention and rate-limiting controls. These
+                services are governed by Cloudflare's applicable
+                privacy terms.
+            </p>
+
+            <p>
+                Other third-party library providers have their own
+                privacy practices and policies.
             </p>
 
         </section>
@@ -385,7 +452,7 @@
             <h2>04. Data Security</h2>
 
             <p>
-                We aim to make nexora useful and reliable.
+                We aim to make papriva useful and reliable.
                 However, no website or internet-based service
                 can guarantee absolute security.
             </p>
@@ -402,7 +469,7 @@
             <h2>05. Children's Privacy</h2>
 
             <p>
-                nexora is a general-purpose utility website.
+                papriva is a general-purpose utility website.
                 It is not designed to collect personal information
                 from children.
             </p>
@@ -439,7 +506,7 @@
     <footer class="privacy-footer">
 
         <a href="index.html" class="logo">
-            PDF<span>Master</span>
+            Papriva
         </a>
 
         <p>Free, Fast and Easy PDF & Image Tools.</p>
@@ -452,7 +519,7 @@
         </div>
 
         <p class="copyright">
-            © 2026 nexora. All Rights Reserved.
+            © 2026 papriva. All Rights Reserved.
         </p>
 
     </footer>

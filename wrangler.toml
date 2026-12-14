@@ -1,6 +1,26 @@
+# Keep the existing Worker service name during the staged brand migration.
+# This preserves the current workers.dev endpoint until a coordinated deployment.
 name = "nexora"
 main = "api/worker.js"
 compatibility_date = "2026-11-24"
 
 [ai]
 binding = "AI"
+
+[[unsafe.bindings]]
+name = "CHAT_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
+
+[[unsafe.bindings]]
+name = "DOCUMENT_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1002"
+simple = { limit = 8, period = 60 }
+
+[[unsafe.bindings]]
+name = "IMAGE_RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1003"
+simple = { limit = 3, period = 60 }

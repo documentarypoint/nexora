@@ -32,7 +32,7 @@ test("Assistant UI displays a generated JavaScript answer that works in an isola
   });
 
   await page.goto("/");
-  await page.getByRole("button", { name: "Open nexora Assistant" }).click();
+  await page.getByRole("button", { name: "Open papriva Assistant" }).click();
   const input = page.getByRole("textbox", { name: "Type your question" });
   await input.fill(prompt);
   await page.getByRole("button", { name: "Send message" }).click();
